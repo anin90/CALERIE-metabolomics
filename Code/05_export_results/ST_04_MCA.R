@@ -540,7 +540,7 @@ dir.create(
 
 openxlsx::saveWorkbook(
   wb,
-  file      = "../Output/Manuscript/03_supplementary/Supplementary_Table_ST3.xlsx",
+  file      = "../Output/Manuscript/03_supplementary/Supplementary_Table_ST4.xlsx",
   overwrite = TRUE
 )
 

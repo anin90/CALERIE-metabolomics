@@ -150,8 +150,8 @@ if (run_export_results) {
   # source(file.path(code_dir, "05_export_results", "SF_xx_Story.R"))
   
   # supplementary tables
-  source(file.path(code_dir, "05_export_results", "ST_02_MWAS.R"))
-  source(file.path(code_dir, "05_export_results", "ST_03_MCA.R"))
+  source(file.path(code_dir, "05_export_results", "ST_03_MWAS.R"))
+  source(file.path(code_dir, "05_export_results", "ST_04_MCA.R"))
 
 }
 

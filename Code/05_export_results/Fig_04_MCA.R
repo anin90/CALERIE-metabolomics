@@ -1,19 +1,20 @@
 ####################################
 # Fig_04_MCA.R
 #
-# Metabolomic concordance analysis: CALERIE CR vs external MWAS signatures.
+# Metabolomic concordance analysis: CALERIE CR vs external association profiles.
 #
-# ONE inclusion list is defined up front (SECTION 1). Everything downstream —
-# individual correlations, FDR correction, and meta-analysis — operates on that
+# ONE inclusion list is defined up front (SECTION 1). Everything downstream --
+# individual correlations, BH correction, and meta-analysis -- operates on that
 # same set. Nothing that is excluded from the main figure can enter the
 # meta-analysis.
 #
-#   PATH A — Individual correlations (main figure)
-#            15 signatures x 3 timepoints = 45 comparisons, BH-corrected
+#   PATH A - Individual correlations (main figure)
+#            15 profiles x 3 timepoints = 45 comparisons, BH-corrected
 #
-#   PATH B — Random-effects meta-analysis (k >= 3 within an outcome)
+#   PATH B - Random-effects meta-analysis (k >= 3 within an outcome)
 #            Built from the PATH A set only. Pooled p-values BH-corrected
 #            within their own, separate family.
+#            NOT reported in the manuscript; retained for reviewer queries.
 ####################################
 
 ####################################
@@ -53,7 +54,7 @@ list2env(fig3_export, envir = .GlobalEnv)
 
 
 # ============================================================
-# SECTION 1 — INCLUSION (the single source of truth)
+# SECTION 1 - INCLUSION (the single source of truth)
 # ============================================================
 
 # ---- 1.1 Study label renames -------------------------------
@@ -68,26 +69,26 @@ spearman_summary_df <- spearman_summary_df %>%
     study_label = as.character(dplyr::recode(study_label, !!!study_label_map))
   )
 
-# ---- 1.2 The signatures reported in this paper --------------
+# ---- 1.2 The profiles reported in this paper ----------------
 # Ordered by OUTCOME, with publications nested inside each outcome.
-# This vector sets the analysis set, the FDR family, and the panel order.
+# This vector sets the analysis set, the BH family, and the panel order.
 
-included_signatures <- c(
-  # --- Ageing / survival ---
+included_profiles <- c(
+  # --- Chronological age / survival ---
   "Age (Darst)", "Age (Bunning)", "Age (Sebastiani)", "Age (Li)",
   "Survival (Wang)",
   
-  # --- Cardiometabolic disease ---
+  # --- Cardiometabolic risk / obesity risk ---
   "BMI (Li)", "BMI (Tessier)",
   "T2D (Li)", "T2D (Morze)",
   "GFR (Ghosh)", "GFR (Sekula)",
   
-  # --- Behaviour ---
+  # --- Lifestyle ---
   "Sedentary lifestyle (Li)", "Sedentary lifestyle (Tessier)",
   "Smoking (Li)", "Smoking (Tessier)"
 )
 
-# ---- 1.3 Excluded signatures, with reasons ------------------
+# ---- 1.3 Excluded profiles, with reasons --------------------
 # Kept here as documentation. These never enter any analysis below.
 #
 #   Age (Monti), Longevity (Monti), Mortality (Monti)   - LLFS families selected
@@ -101,172 +102,198 @@ included_signatures <- c(
 #                                                         different question, not in
 #                                                         the main figure
 
-excluded_signatures <- setdiff(
+excluded_profiles <- setdiff(
   unique(spearman_summary_df$study_label),
-  included_signatures
+  included_profiles
 )
-message("Excluded signatures (", length(excluded_signatures), "): ",
-        paste(excluded_signatures, collapse = ", "))
+message("Excluded profiles (", length(excluded_profiles), "): ",
+        paste(excluded_profiles, collapse = ", "))
 
 # ---- 1.4 Hard filter: mca_df is the only input downstream ---
-missing_sigs <- setdiff(included_signatures, unique(spearman_summary_df$study_label))
-if (length(missing_sigs) > 0) {
-  stop("Signatures listed in included_signatures but absent from the data: ",
-       paste(missing_sigs, collapse = ", "))
+missing_profiles <- setdiff(included_profiles, unique(spearman_summary_df$study_label))
+if (length(missing_profiles) > 0) {
+  stop("Profiles listed in included_profiles but absent from the data: ",
+       paste(missing_profiles, collapse = ", "))
 }
 
 mca_df <- spearman_summary_df %>%
-  dplyr::filter(study_label %in% included_signatures) %>%
+  dplyr::filter(study_label %in% included_profiles) %>%
   dplyr::mutate(
-    study_label = factor(study_label, levels = included_signatures),
+    study_label = factor(study_label, levels = included_profiles),
     fu_plot     = factor(fu_plot, levels = c("6M", "12M", "24M"))
   )
 
-message("mca_df: ", dplyr::n_distinct(mca_df$study_label), " signatures x ",
+message("mca_df: ", dplyr::n_distinct(mca_df$study_label), " profiles x ",
         dplyr::n_distinct(mca_df$fu_plot), " timepoints = ", nrow(mca_df), " comparisons")
 
 
 # ============================================================
-# SECTION 2 — MAPS AND LABELS (included signatures only)
+# SECTION 2 - MAPS AND LABELS (included profiles only)
 # ============================================================
 
-# ---- 2.1 Phenotype groups + colours ------------------------
-phenotype_map <- c(
-  "Age (Darst)"                   = "Aging",
-  "Age (Bunning)"                 = "Aging",
-  "Age (Sebastiani)"              = "Aging",
-  "Age (Li)"                      = "Aging",
+# ---- 2.1 Domain groups + colours ---------------------------
+# Domain names match the language used throughout the manuscript.
+domain_map <- c(
+  "Age (Darst)"                   = "Chronological age",
+  "Age (Bunning)"                 = "Chronological age",
+  "Age (Sebastiani)"              = "Chronological age",
+  "Age (Li)"                      = "Chronological age",
   "Survival (Wang)"               = "Survival",
-  "T2D (Li)"                      = "Cardiometabolic",
-  "T2D (Morze)"                   = "Cardiometabolic",
-  "GFR (Ghosh)"                   = "Cardiometabolic",
-  "GFR (Sekula)"                  = "Cardiometabolic",
-  "BMI (Li)"                      = "Obesity",
-  "BMI (Tessier)"                 = "Obesity",
+  "T2D (Li)"                      = "Cardiometabolic risk",
+  "T2D (Morze)"                   = "Cardiometabolic risk",
+  "GFR (Ghosh)"                   = "Cardiometabolic risk",
+  "GFR (Sekula)"                  = "Cardiometabolic risk",
+  "BMI (Li)"                      = "Obesity risk",
+  "BMI (Tessier)"                 = "Obesity risk",
   "Sedentary lifestyle (Li)"      = "Lifestyle",
   "Sedentary lifestyle (Tessier)" = "Lifestyle",
   "Smoking (Li)"                  = "Lifestyle",
   "Smoking (Tessier)"             = "Lifestyle"
 )
 
-phenotype_cols <- c(
-  "Obesity"         = "#2B2B2B",
-  "Cardiometabolic" = "#A50026",
-  "Lifestyle"       = "#B8860B",
-  "Aging"           = "#2D6A4F",
-  "Survival"        = "#1A6B8A"
+domain_cols <- c(
+  "Obesity risk"         = "#2B2B2B",
+  "Cardiometabolic risk" = "#A50026",
+  "Lifestyle"            = "#B8860B",
+  "Chronological age"    = "#2D6A4F",
+  "Survival"             = "#1A6B8A"
 )
 
-meta_phenotype_cols <- c(
-  "Cardiometabolic" = "#A50026",
-  "Lifestyle"       = "#B8860B",
-  "Aging"           = "#2D6A4F"
+meta_domain_cols <- c(
+  "Cardiometabolic risk" = "#A50026",
+  "Lifestyle"            = "#B8860B",
+  "Chronological age"    = "#2D6A4F"
 )
 
-# ---- 2.2 Panel (facet) labels for PATH A -------------------
+# ---- 2.2 Outcome labels (direction-explicit) ----------------
+# Positive t in every external profile indicates the adverse direction,
+# except survival. Panel labels state that direction so the figure can be
+# read without the legend.
+outcome_map <- c(
+  "Age (Darst)"                   = "Older age",
+  "Age (Bunning)"                 = "Older age",
+  "Age (Sebastiani)"              = "Older age",
+  "Age (Li)"                      = "Older age",
+  "Survival (Wang)"               = "Survival to age 85 or older",
+  "BMI (Li)"                      = "Higher BMI",
+  "BMI (Tessier)"                 = "Higher BMI",
+  "T2D (Li)"                      = "Incident type 2 diabetes",
+  "T2D (Morze)"                   = "Incident type 2 diabetes",
+  "GFR (Ghosh)"                   = "Lower eGFR",
+  "GFR (Sekula)"                  = "Lower eGFR",
+  "Sedentary lifestyle (Li)"      = "More sedentary behavior",
+  "Sedentary lifestyle (Tessier)" = "More sedentary behavior",
+  "Smoking (Li)"                  = "Current smoking",
+  "Smoking (Tessier)"             = "Current smoking"
+)
+
+# ---- 2.3 Panel (facet) labels for PATH A -------------------
 facet_label_map_indiv <- c(
-  # Ageing / survival
-  "Age (Darst)"                   = "CR vs Age (Darst)",
-  "Age (Bunning)"                 = "CR vs Age (Bunning)",
-  "Age (Sebastiani)"              = "CR vs Age (Sebastiani)",
-  "Age (Li)"                      = "CR vs Age (Li)",
+  # Chronological age / survival
+  "Age (Darst)"                   = "CR vs Older age (Darst)",
+  "Age (Bunning)"                 = "CR vs Older age (Bunning)",
+  "Age (Sebastiani)"              = "CR vs Older age\n(Sebastiani)",
+  "Age (Li)"                      = "CR vs Older age (Li)",
   "Survival (Wang)"               = "CR vs Survival (Wang)",
-  # Obesity
-  "BMI (Li)"                      = "CR vs BMI (Li)",
-  "BMI (Tessier)"                 = "CR vs BMI (Tessier)",
-  # Cardiometabolic disease
-  "T2D (Li)"                      = "CR vs T2D (Li)",
-  "T2D (Morze)"                   = "CR vs T2D (Morze)",
-  "GFR (Ghosh)"                   = "CR vs GFR (Ghosh)",
-  "GFR (Sekula)"                  = "CR vs GFR (Sekula)",
-  # Behaviour
-  "Sedentary lifestyle (Li)"      = "CR vs Sedentary\nlifestyle (Li)",
-  "Sedentary lifestyle (Tessier)" = "CR vs Sedentary\nlifestyle (Tessier)",
-  "Smoking (Li)"                  = "CR vs Smoking (Li)",
-  "Smoking (Tessier)"             = "CR vs Smoking\n(Tessier)"
+  # Obesity risk
+  "BMI (Li)"                      = "CR vs Higher BMI (Li)",
+  "BMI (Tessier)"                 = "CR vs Higher BMI (Tessier)",
+  # Cardiometabolic risk
+  "T2D (Li)"                      = "CR vs Incident T2D (Li)",
+  "T2D (Morze)"                   = "CR vs Incident T2D (Morze)",
+  "GFR (Ghosh)"                   = "CR vs Lower GFR (Ghosh)",
+  "GFR (Sekula)"                  = "CR vs Lower GFR (Sekula)",
+  # Lifestyle
+  "Sedentary lifestyle (Li)"      = "CR vs More sedentary\nbehavior (Li)",
+  "Sedentary lifestyle (Tessier)" = "CR vs More sedentary\nbehavior (Tessier)",
+  "Smoking (Li)"                  = "CR vs Current smoking\n(Li)",
+  "Smoking (Tessier)"             = "CR vs Current smoking\n(Tessier)"
 )
 
-stopifnot(setequal(names(facet_label_map_indiv), included_signatures))
+stopifnot(setequal(names(facet_label_map_indiv), included_profiles))
+stopifnot(setequal(names(domain_map),            included_profiles))
+stopifnot(setequal(names(outcome_map),           included_profiles))
 
-# ---- 2.3 Outcome map for PATH B ----------------------------
-# Signatures with no entry here (Survival (Wang), k = 1) cannot be pooled
+# ---- 2.4 Outcome map for PATH B ----------------------------
+# Profiles with no entry here (Survival (Wang), k = 1) cannot be pooled
 # and are reported individually only.
 outcome_map_meta <- c(
   "Age (Darst)"                   = "Chronological age",
   "Age (Bunning)"                 = "Chronological age",
   "Age (Sebastiani)"              = "Chronological age",
   "Age (Li)"                      = "Chronological age",
-  "BMI (Li)"                      = "BMI",
-  "BMI (Tessier)"                 = "BMI",
-  "T2D (Li)"                      = "T2D",
-  "T2D (Morze)"                   = "T2D",
-  "GFR (Ghosh)"                   = "GFR",
-  "GFR (Sekula)"                  = "GFR",
-  "Sedentary lifestyle (Li)"      = "Sedentary lifestyle",
-  "Sedentary lifestyle (Tessier)" = "Sedentary lifestyle",
-  "Smoking (Li)"                  = "Smoking",
-  "Smoking (Tessier)"             = "Smoking"
+  "BMI (Li)"                      = "Higher BMI",
+  "BMI (Tessier)"                 = "Higher BMI",
+  "T2D (Li)"                      = "Incident type 2 diabetes",
+  "T2D (Morze)"                   = "Incident type 2 diabetes",
+  "GFR (Ghosh)"                   = "Lower eGFR",
+  "GFR (Sekula)"                  = "Lower eGFR",
+  "Sedentary lifestyle (Li)"      = "More sedentary behavior",
+  "Sedentary lifestyle (Tessier)" = "More sedentary behavior",
+  "Smoking (Li)"                  = "Current smoking",
+  "Smoking (Tessier)"             = "Current smoking"
 )
 
 facet_label_map_meta <- c(
-  "Chronological age"   = "CR vs Chronological age",
-  "T2D"                 = "CR vs T2D",
-  "GFR"                 = "CR vs GFR",
-  "BMI"                 = "CR vs BMI",
-  "Sedentary lifestyle" = "CR vs Sedentary lifestyle",
-  "Smoking"             = "CR vs Smoking"
+  "Chronological age"        = "CR vs Older age",
+  "Incident type 2 diabetes" = "CR vs Incident T2D",
+  "Lower eGFR"               = "CR vs Lower GFR",
+  "Higher BMI"               = "CR vs Higher BMI",
+  "More sedentary behavior"  = "CR vs More sedentary behavior",
+  "Current smoking"          = "CR vs Current smoking"
 )
 
-meta_phenotype_map <- c(
-  "Chronological age"   = "Aging",
-  "T2D"                 = "Cardiometabolic",
-  "GFR"                 = "Cardiometabolic",
-  "BMI"                 = "Obesity",
-  "Sedentary lifestyle" = "Lifestyle",
-  "Smoking"             = "Lifestyle"
+meta_domain_map <- c(
+  "Chronological age"        = "Chronological age",
+  "Incident type 2 diabetes" = "Cardiometabolic risk",
+  "Lower eGFR"               = "Cardiometabolic risk",
+  "Higher BMI"               = "Obesity risk",
+  "More sedentary behavior"  = "Lifestyle",
+  "Current smoking"          = "Lifestyle"
 )
 
 # Preferred left-to-right panel order; intersected with what survives k >= 3
 outcome_order_pref <- c(
-  "Chronological age", "BMI", "GFR", "T2D", "Sedentary lifestyle", "Smoking"
+  "Chronological age", "Higher BMI", "Lower eGFR",
+  "Incident type 2 diabetes", "More sedentary behavior", "Current smoking"
 )
 
-# ---- 2.4 Legend helper for PATH A bar plots ----------------
-all_phenotype_breaks <- names(phenotype_cols)
+# ---- 2.5 Legend helper for PATH A bar plots ----------------
+all_domain_breaks <- names(domain_cols)
 
 dummy_df <- data.frame(
-  phenotype = factor(all_phenotype_breaks, levels = all_phenotype_breaks)
+  domain = factor(all_domain_breaks, levels = all_domain_breaks)
 )
 
 
 # ============================================================
-# SECTION 3 — PATH A: INDIVIDUAL CORRELATIONS (main figure)
+# SECTION 3 - PATH A: INDIVIDUAL CORRELATIONS (main figure)
 # ============================================================
 
 # ---- A1. Significance marks --------------------------------
-# One BH family: every signature x timepoint in mca_df.
+# One BH family: every profile x timepoint in mca_df.
 # SIG_MODE controls what the asterisks mean:
-#   "fdr"  - BH-corrected q-values only           (recommended)
+#   "fdr"  - BH-adjusted q-values only            (recommended)
 #   "raw"  - uncorrected p-values
 #   "both" - "*" for q < 0.05, "+" for nominal P < 0.05 only
 SIG_MODE <- "fdr"
 
 indiv_df <- mca_df %>%
   dplyr::mutate(
-    fdr_t = stats::p.adjust(spearman_p_t, method = "BH")
+    q_t = stats::p.adjust(spearman_p_t, method = "BH")
   )
 
-message("PATH A FDR family: ", nrow(indiv_df), " tests")
+message("PATH A BH family: ", nrow(indiv_df), " tests")
 
 indiv_df <- indiv_df %>%
   dplyr::mutate(
     sig_label = switch(
       SIG_MODE,
       "fdr" = dplyr::case_when(
-        fdr_t < 0.001 ~ "***",
-        fdr_t < 0.01  ~ "**",
-        fdr_t < 0.05  ~ "*",
-        TRUE          ~ ""
+        q_t < 0.001 ~ "***",
+        q_t < 0.01  ~ "**",
+        q_t < 0.05  ~ "*",
+        TRUE        ~ ""
       ),
       "raw" = dplyr::case_when(
         spearman_p_t < 0.001 ~ "***",
@@ -275,7 +302,7 @@ indiv_df <- indiv_df %>%
         TRUE                 ~ ""
       ),
       "both" = dplyr::case_when(
-        fdr_t        < 0.05 ~ "*",
+        q_t          < 0.05 ~ "*",
         spearman_p_t < 0.05 ~ "+",
         TRUE                ~ ""
       ),
@@ -286,14 +313,14 @@ indiv_df <- indiv_df %>%
 # ---- A2. Build the bar plot dataframe ----------------------
 bar_plot_df <- indiv_df %>%
   dplyr::mutate(
-    phenotype = unname(phenotype_map[as.character(study_label)]),
-    phenotype = factor(phenotype, levels = names(phenotype_cols)),
+    domain = unname(domain_map[as.character(study_label)]),
+    domain = factor(domain, levels = names(domain_cols)),
     panel_label = unname(facet_label_map_indiv[as.character(study_label)]),
     panel_label = factor(panel_label, levels = unname(facet_label_map_indiv))
   )
 
-if (any(is.na(bar_plot_df$phenotype)) || any(is.na(bar_plot_df$panel_label))) {
-  stop("phenotype_map / facet_label_map_indiv do not cover every included signature.")
+if (any(is.na(bar_plot_df$domain)) || any(is.na(bar_plot_df$panel_label))) {
+  stop("domain_map / facet_label_map_indiv do not cover every included profile.")
 }
 
 # ---- A3. Metabolite counts per comparison ------------------
@@ -340,10 +367,14 @@ bar_plot_theme <- function() {
       panel.grid.minor   = ggplot2::element_blank(),
       panel.spacing.x    = ggplot2::unit(0.6, "lines"),
       panel.spacing.y    = ggplot2::unit(0.6, "lines"),
-      legend.position    = "bottom",
-      legend.title       = ggplot2::element_text(size = 9, face = "bold"),
-      legend.text        = ggplot2::element_text(size = 8),
-      legend.key.size    = ggplot2::unit(0.5, "cm")
+      legend.position      = "bottom",
+      legend.title         = ggplot2::element_text(size = 7.5, face = "bold"),
+      legend.text          = ggplot2::element_text(size = 7),
+      legend.key.size      = ggplot2::unit(0.32, "cm"),
+      legend.key.spacing.x = ggplot2::unit(4, "pt"),
+      legend.spacing.x     = ggplot2::unit(6, "pt"),
+      legend.box.spacing   = ggplot2::unit(4, "pt"),
+      legend.margin        = ggplot2::margin(2, 0, 0, 0)
     )
 }
 
@@ -358,15 +389,15 @@ make_bar_panel <- function(keep_labels, nrow = 1,
   
   p <- ggplot2::ggplot(
     d,
-    ggplot2::aes(x = fu_plot, y = spearman_rho_t, fill = phenotype, alpha = fu_plot)
+    ggplot2::aes(x = fu_plot, y = spearman_rho_t, fill = domain, alpha = fu_plot)
   )
   
   # zero-width bars so the full fill legend renders even when a panel
-  # contains only a subset of the phenotype groups
+  # contains only a subset of the domains
   if (add_legend_dummy) {
     p <- p + ggplot2::geom_col(
       data = dummy_df,
-      ggplot2::aes(x = "6M", y = 0, fill = phenotype),
+      ggplot2::aes(x = "6M", y = 0, fill = domain),
       width = 0, inherit.aes = FALSE
     )
   }
@@ -387,9 +418,9 @@ make_bar_panel <- function(keep_labels, nrow = 1,
     n_label_layer(keep_labels) +
     ggplot2::facet_wrap(~ panel_label, nrow = nrow) +
     ggplot2::scale_fill_manual(
-      values = phenotype_cols,
-      name   = "External MWAS Group",
-      breaks = all_phenotype_breaks,
+      values = domain_cols,
+      name   = "External metabolomic profile",
+      breaks = all_domain_breaks,
       drop   = FALSE,
       guide  = if (show_fill_legend) "legend" else "none"
     ) +
@@ -424,7 +455,7 @@ cardio_labels <- unname(facet_label_map_indiv[c(
 
 stopifnot(
   length(c(aging_labels, survival_labels, cardio_labels)) ==
-    length(included_signatures)
+    length(included_profiles)
 )
 
 # ---- A7. Build panels --------------------------------------
@@ -484,17 +515,25 @@ p_bar_survival_single <- p_bar_survival +
 # )
 
 # ---- A10. Source data --------------------------------------
-# fdr_t was adjusted over all 45 comparisons in this file; state that in the
+# q_t was adjusted over all 45 comparisons in this file; state that in the
 # figure legend so a reviewer recomputing BH from these rows gets the same q.
 source_data_indiv <- indiv_df %>%
+  dplyr::mutate(
+    domain  = unname(domain_map[as.character(study_label)]),
+    outcome = unname(outcome_map[as.character(study_label)])
+  ) %>%
   dplyr::arrange(study_label, fu_plot) %>%
   dplyr::select(
-    study_label, comparison_label, fu_plot,
+    study_label, domain, outcome, fu_plot,
     n_overlap,
-    spearman_rho_t, spearman_p_t, fdr_t,
-    n_external_fdr05, n_calerie_fdr05, n_both_fdr05,
+    spearman_rho_t, spearman_p_t, q_t,
+    n_external_q05 = n_external_fdr05,
+    n_calerie_q05  = n_calerie_fdr05,
+    n_both_q05     = n_both_fdr05,
     count_str_t
   )
+
+stopifnot(!anyNA(source_data_indiv$domain), !anyNA(source_data_indiv$outcome))
 
 write.csv(
   source_data_indiv,
@@ -504,11 +543,14 @@ write.csv(
 
 
 # ============================================================
-# SECTION 4 — PATH B: META-ANALYSIS (k >= 3, PATH A set only)
+# SECTION 4 - PATH B: META-ANALYSIS (k >= 3, PATH A set only)
+#
+# Not reported in the manuscript. Retained so the analysis can be
+# produced on request during review.
 # ============================================================
 
 # ---- B1. Assemble meta input from mca_df -------------------
-# Lookup (not dplyr::recode) so unmapped signatures become NA and are dropped,
+# Lookup (not dplyr::recode) so unmapped profiles become NA and are dropped,
 # rather than silently passing through as their own label.
 meta_input_df <- mca_df %>%
   dplyr::mutate(
@@ -535,10 +577,10 @@ if (nrow(meta_input_df) == 0) {
         yi     = atanh(.x$spearman_rho_t),
         sei    = 1 / sqrt(.x$n_overlap - 3),
         method = "REML",
-        test = "knha"   # Knapp-Hartung; widens CIs, safer at small k
+        test   = "knha"   # Knapp-Hartung; widens CIs, safer at small k
       )
       tibble::tibble(
-        n_signatures   = nrow(.x),
+        n_profiles     = nrow(.x),
         pooled_z       = fit$beta[1],
         pooled_z_ci_lo = fit$ci.lb,
         pooled_z_ci_hi = fit$ci.ub,
@@ -555,18 +597,18 @@ if (nrow(meta_input_df) == 0) {
     dplyr::mutate(
       # Separate BH family from PATH A: these are pooled estimates, and they
       # are not independent of the individual comparisons they summarise.
-      fdr = stats::p.adjust(p_value, method = "BH"),
+      q = stats::p.adjust(p_value, method = "BH"),
       sig_label = dplyr::case_when(
-        fdr < 0.001 ~ "***",
-        fdr < 0.01  ~ "**",
-        fdr < 0.05  ~ "*",
-        TRUE        ~ ""
+        q < 0.001 ~ "***",
+        q < 0.01  ~ "**",
+        q < 0.05  ~ "*",
+        TRUE      ~ ""
       ),
-      meta_phenotype = unname(meta_phenotype_map[outcome]),
-      excl0          = pooled_rho_lo > 0 | pooled_rho_hi < 0
+      meta_domain = unname(meta_domain_map[outcome]),
+      excl0       = pooled_rho_lo > 0 | pooled_rho_hi < 0
     )
   
-  message("PATH B FDR family: ", nrow(meta_results), " pooled tests")
+  message("PATH B BH family: ", nrow(meta_results), " pooled tests")
   
   outcome_levels_meta <- intersect(outcome_order_pref, unique(meta_results$outcome))
   
@@ -578,7 +620,7 @@ if (nrow(meta_input_df) == 0) {
       dplyr::filter(outcome %in% outcome_levels) %>%
       dplyr::mutate(outcome = factor(outcome, levels = outcome_levels)) %>%
       ggplot2::ggplot(
-        ggplot2::aes(x = pooled_rho, y = fu_plot, color = meta_phenotype)
+        ggplot2::aes(x = pooled_rho, y = fu_plot, color = meta_domain)
       ) +
       ggplot2::geom_vline(
         xintercept = 0, linetype = "dashed",
@@ -603,8 +645,8 @@ if (nrow(meta_input_df) == 0) {
         labeller = ggplot2::labeller(outcome = facet_label_map_meta)
       ) +
       ggplot2::scale_color_manual(
-        values = meta_phenotype_cols,
-        name   = "External MWAS Group"
+        values = meta_domain_cols,
+        name   = "External metabolomic profile"
       ) +
       ggplot2::scale_shape_manual(
         values = c(`TRUE` = 16, `FALSE` = 21),
@@ -636,8 +678,7 @@ if (nrow(meta_input_df) == 0) {
         axis.text.x          = ggplot2::element_text(size = 7, angle = 45, hjust = 1),
         axis.title.x         = ggplot2::element_text(size = 8, face = "bold",
                                                      margin = ggplot2::margin(t = 10)),
-        panel.grid.major.x   = ggplot2::element_line(color = "grey92", linewidth = 0.3),
-        panel.grid.major.y   = ggplot2::element_blank(),
+        panel.grid.major     = ggplot2::element_blank(),
         panel.grid.minor     = ggplot2::element_blank(),
         panel.spacing.y      = ggplot2::unit(0.3, "lines"),
         panel.spacing.x      = ggplot2::unit(0.5, "lines"),
@@ -662,10 +703,6 @@ if (nrow(meta_input_df) == 0) {
   # ---- B4. Save --------------------------------------------
   meta_w <- max(2.5, 2.0 * length(outcome_levels_meta))
   
-  # ggplot2::ggsave(
-  #   "../Output/Manuscript/03_supplementary/SF_MCA_meta.pdf",
-  #   p_meta_all, width = meta_w, height = 1.5, dpi = 300
-  # )
   ggplot2::ggsave(
     "../Output/Manuscript/03_supplementary/00_tbd/SF_xx_MCA_meta.png",
     p_meta_all, width = meta_w, height = 1.5, dpi = 300
@@ -675,35 +712,35 @@ if (nrow(meta_input_df) == 0) {
   source_data_meta <- meta_results %>%
     dplyr::arrange(factor(outcome, levels = outcome_levels_meta), fu_plot) %>%
     dplyr::select(
-      outcome, fu_plot, n_signatures,
+      outcome, fu_plot, n_profiles,
       pooled_rho, pooled_rho_lo, pooled_rho_hi,
       pooled_z, pooled_z_ci_lo, pooled_z_ci_hi,
-      p_value, fdr,
+      p_value, q,
       Q_stat, Q_pval, I2
     )
   
   # write.csv(
   #   source_data_meta,
-  #   "../Output/Manuscript/03_supplementary/SourceData_SF_xx_MCA_meta.csv",
+  #   "../Output/Manuscript/03_supplementary/00_tbd/SourceData_SF_xx_MCA_meta.csv",
   #   row.names = FALSE
   # )
 }
 
 
 # ============================================================
-# SECTION 5 — VERIFICATION
+# SECTION 5 - VERIFICATION
 # ============================================================
 
 cat("\n--- MCA run summary ---\n")
-cat("Signatures included:        ", length(included_signatures), "\n")
-cat("Signatures excluded:        ", length(excluded_signatures), "\n")
+cat("Profiles included:          ", length(included_profiles), "\n")
+cat("Profiles excluded:          ", length(excluded_profiles), "\n")
 cat("PATH A comparisons (BH fam):", nrow(indiv_df), "\n")
-cat("PATH A q < 0.05:            ", sum(indiv_df$fdr_t < 0.05), "\n")
+cat("PATH A q < 0.05:            ", sum(indiv_df$q_t < 0.05), "\n")
 cat("PATH A nominal P < 0.05:    ", sum(indiv_df$spearman_p_t < 0.05), "\n")
 if (exists("meta_results")) {
   cat("PATH B pooled outcomes:     ", dplyr::n_distinct(meta_results$outcome), "\n")
   cat("PATH B tests (BH family):   ", nrow(meta_results), "\n")
-  cat("PATH B q < 0.05:            ", sum(meta_results$fdr < 0.05), "\n")
+  cat("PATH B q < 0.05:            ", sum(meta_results$q < 0.05), "\n")
 }
 cat("Significance mode:          ", SIG_MODE, "\n\n")
 
