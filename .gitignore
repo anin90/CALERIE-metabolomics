@@ -1,0 +1,49 @@
+# data — never commit
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.rds
+*.RData
+*.rda
+*.sav
+*.dta
+Data/
+data/
+
+# R session junk
+.Rhistory
+.Rapp.history
+.Rproj.user/
+.Renviron
+.Rprofile
+
+# outputs
+*.png
+*.pdf
+*.svg
+*.html
+Output/
+output/
+
+# OS
+.DS_Store
+
+# manuscript outputs — explicitly included
+!Figures/*.png
+!SourceData/*.csv
+!Tables/*.xlsx
+
+# platforms not reported in this manuscript
+*_lipidome.R
+*_nmr.R
+
+# exploratory and unreported analyses
+*xx_*.R
+01_prepare_AbouElhassan2025.R
+04_prepare_Jankowski2025.R
+10_prepare_Monti2026.R
+13_prepare_Olsen2026.R
+14_prepare_Cao2026.R
+15_prepare_Cala2018.R
+16_prepare_More2024.R
