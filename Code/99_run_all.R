@@ -142,6 +142,7 @@ if (run_export_results) {
   source(file.path(code_dir, "05_export_results", "SF_02_PERMANOVA.R"))       # Supp Fig. 2
   source(file.path(code_dir, "05_export_results", "SF_03_MWAS_pathway.R")) # Supp Figs. 3
   source(file.path(code_dir, "05_export_results", "SF_04_MCA_InterSig.R"))    # Supp Fig. 5
+  # source(file.path(code_dir, "05_export_results", "SF_05_OverlapBias.R"))
   # source(file.path(code_dir, "05_export_results", "SF_xx_MCA_corrPlots.R"))
   # source(file.path(code_dir, "05_export_results", "SF_xx_MWAS_trajectory.R"))
   # source(file.path(code_dir, "05_export_results", "SF_xx_MWAS_vs_LIMMA.R"))

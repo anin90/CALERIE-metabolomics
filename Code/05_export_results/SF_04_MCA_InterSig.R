@@ -61,6 +61,28 @@ message("Inter-signature stats found; output dirs ready.")
 
 intersig_stats <- readRDS(path_intersig)
 
+domain_from_outcome <- c(
+  "Age vs BMI"                 = "Obesity risk",
+  "Age vs T2D"                 = "Cardiometabolic risk",
+  "Age vs GFR"                 = "Cardiometabolic risk",
+  "Age vs Sedentary lifestyle" = "Lifestyle",
+  "Age vs Smoking"             = "Lifestyle"
+)
+
+domain_cols <- c(
+  "Obesity risk"         = "#2B2B2B",
+  "Cardiometabolic risk" = "#A50026",
+  "Lifestyle"            = "#B8860B"
+)
+
+intersig_stats <- intersig_stats %>%
+  dplyr::mutate(
+    domain = factor(unname(domain_from_outcome[as.character(outcome_group)]),
+                    levels = names(domain_cols))
+  )
+
+stopifnot(!anyNA(intersig_stats$domain))
+
 message("Comparisons loaded: ", nrow(intersig_stats))
 message("Age signatures:     ",
         paste(levels(droplevels(intersig_stats$sig1)), collapse = ", "))
@@ -86,7 +108,7 @@ make_intersig_plot <- function(dat, n_row = 2, n_label_x = 0.45) {
   
   ggplot2::ggplot(
     dat,
-    ggplot2::aes(x = spearman_rho, y = sig1, colour = outcome_group)
+    ggplot2::aes(x = spearman_rho, y = sig1, colour = domain)
   ) +
     ggplot2::geom_vline(xintercept = 0, linetype = "dotted",
                         colour = "grey20", linewidth = 0.3) +
@@ -104,7 +126,8 @@ make_intersig_plot <- function(dat, n_row = 2, n_label_x = 0.45) {
       size = 2, hjust = -0.1, colour = "black", show.legend = FALSE
     ) +
     ggplot2::facet_wrap(~ sig2, nrow = n_row, dir = "v") +
-    ggplot2::scale_colour_manual(values = intersig_cols, guide = "none") +
+    ggplot2::scale_colour_manual(values = domain_cols,
+                                 name = "External metabolomic profile") +
     ggplot2::scale_y_discrete(limits = rev(levels(droplevels(dat$sig1)))) +
     ggplot2::scale_x_continuous(
       limits = c(-0.7, 0.9),
@@ -123,7 +146,13 @@ make_intersig_plot <- function(dat, n_row = 2, n_label_x = 0.45) {
       panel.grid.minor   = ggplot2::element_blank(),
       panel.spacing.y    = ggplot2::unit(0.3, "lines"),
       panel.spacing.x    = ggplot2::unit(0.5, "lines"),
-      plot.margin        = ggplot2::margin(4, 25, 4, 4)
+      plot.margin        = ggplot2::margin(4, 25, 4, 4),
+      legend.position    = "bottom",
+      legend.title       = ggplot2::element_text(size = 8, face = "bold"),
+      legend.text        = ggplot2::element_text(size = 7.5),
+      legend.key.size    = ggplot2::unit(0.35, "cm"),
+      legend.box.spacing = ggplot2::unit(4, "pt"),
+      legend.margin      = ggplot2::margin(2, 0, 0, 0)
     )
 }
 

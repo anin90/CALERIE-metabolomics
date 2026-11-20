@@ -201,8 +201,8 @@ facet_label_map_indiv <- c(
   # Cardiometabolic risk
   "T2D (Li)"                      = "CR vs Incident T2D (Li)",
   "T2D (Morze)"                   = "CR vs Incident T2D (Morze)",
-  "GFR (Ghosh)"                   = "CR vs Lower GFR (Ghosh)",
-  "GFR (Sekula)"                  = "CR vs Lower GFR (Sekula)",
+  "GFR (Ghosh)"                   = "CR vs Lower eGFR (Ghosh)",
+  "GFR (Sekula)"                  = "CR vs Lower eGFR (Sekula)",
   # Lifestyle
   "Sedentary lifestyle (Li)"      = "CR vs More sedentary\nbehavior (Li)",
   "Sedentary lifestyle (Tessier)" = "CR vs More sedentary\nbehavior (Tessier)",
@@ -237,7 +237,7 @@ outcome_map_meta <- c(
 facet_label_map_meta <- c(
   "Chronological age"        = "CR vs Older age",
   "Incident type 2 diabetes" = "CR vs Incident T2D",
-  "Lower eGFR"               = "CR vs Lower GFR",
+  "Lower eGFR"               = "CR vs Lower eGFR",
   "Higher BMI"               = "CR vs Higher BMI",
   "More sedentary behavior"  = "CR vs More sedentary behavior",
   "Current smoking"          = "CR vs Current smoking"
