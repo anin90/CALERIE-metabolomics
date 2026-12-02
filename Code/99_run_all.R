@@ -1,5 +1,10 @@
 ################################################
 # Run all CALERIE Project1 analyses
+#
+# Scripts for platforms and analyses not reported in this manuscript
+# (lipidome, NMR, exploratory xx_ scripts, and external profiles that
+# did not enter the concordance analysis) are commented out here and
+# excluded from this repository by .gitignore.
 ################################################
 
 start_time <- proc.time()
@@ -48,7 +53,7 @@ if (run_prepare_calerie) {
   message("\n==============================")
   message("Preparing CALERIE data")
   message("==============================\n")
-  
+
   source(file.path(code_dir, "01_prepare_calerie", "00_prep_metabolome.R"))
   # source(file.path(code_dir, "01_prepare_calerie", "01_prep_lipidome.R"))
   # source(file.path(code_dir, "01_prepare_calerie", "02_prep_nmr.R"))
@@ -62,13 +67,13 @@ if (run_primary_calerie) {
   message("\n==============================")
   message("Running primary CALERIE analyses")
   message("==============================\n")
-  
+
   source(file.path(code_dir, "02_primary_calerie_analysis", "00_was_metabolome.R"))
   # source(file.path(code_dir, "02_primary_calerie_analysis", "01_was_lipidome.R"))
   # source(file.path(code_dir, "02_primary_calerie_analysis", "02_was_nmr.R"))
   # source(file.path(code_dir, "02_primary_calerie_analysis", "xx_plot_lipidome.R"))
-  
-  
+
+
 }
 
 # ----------------------------------------------
@@ -79,18 +84,18 @@ if (run_prepare_external) {
   message("\n==============================")
   message("Preparing external signatures")
   message("==============================\n")
-  
+
   # non-human data
   # source(file.path(code_dir, "03_external_prepare", "01_prepare_AbouElhassan2025.R"))
   # source(file.path(code_dir, "03_external_prepare", "04_prepare_Jankowski2025.R"))
-  
+
   # human data (but not used in paper)
-  # source(file.path(code_dir, "03_external_prepare", "10_prepare_Monti2026.R"))
-  # source(file.path(code_dir, "03_external_prepare", "13_prepare_Olsen2026.R"))
-  # source(file.path(code_dir, "03_external_prepare", "14_prepare_Cao2026.R"))
-  # source(file.path(code_dir, "03_external_prepare", "15_prepare_Cala2018.R"))
-  # source(file.path(code_dir, "03_external_prepare", "16_prepare_More2024.R"))
-  
+  # source(file.path(code_dir, "03_external_prepare", "10_prepare_Monti2026.R")) #NECS
+  # source(file.path(code_dir, "03_external_prepare", "13_prepare_Olsen2026.R")) #Exercise
+  # source(file.path(code_dir, "03_external_prepare", "14_prepare_Cao2026.R"))   # Frailty, LE8
+  # source(file.path(code_dir, "03_external_prepare", "15_prepare_Cala2018.R"))  # Cachexia
+  # source(file.path(code_dir, "03_external_prepare", "16_prepare_More2024.R"))  # Cachexia
+
   # human data (but goes into paper)
   source(file.path(code_dir, "03_external_prepare", "00_prepare_CALERIE2026.R"))
   source(file.path(code_dir, "03_external_prepare", "02_prepare_Darst2019.R"))
@@ -102,8 +107,8 @@ if (run_prepare_external) {
   source(file.path(code_dir, "03_external_prepare", "09_prepare_Sekula2015.R"))
   source(file.path(code_dir, "03_external_prepare", "11_prepare_Wang2023.R"))
   source(file.path(code_dir, "03_external_prepare", "12_prepare_Tessier2024.R"))
-  
-  
+
+
   # Add later:
   # source(file.path(code_dir, "03_external_prepare", "11_prepare_Kojouri2022_exercise.R"))
 }
@@ -116,11 +121,11 @@ if (run_compare_external) {
   message("\n==============================")
   message("Comparing external signatures with CALERIE")
   message("==============================\n")
-  
+
   source(file.path(code_dir, "04_external_compare", "01_CalerieMWAS_vs_ExternalMWAS.R"))
   source(file.path(code_dir, "04_external_compare", "02_InterSignCorr.R"))
   source(file.path(code_dir, "04_external_compare", "03_PartialCorr.R"))
-  
+
 }
 
 # ----------------------------------------------
@@ -131,28 +136,29 @@ if (run_export_results) {
   message("\n==============================")
   message("Exporting results for manuscript")
   message("==============================\n")
-  
+
   # main figures
   source(file.path(code_dir, "05_export_results", "Fig_01_consort.R"))        # Fig. 1
   source(file.path(code_dir, "05_export_results", "Fig_02_MWAS_volcano.R"))   # Fig. 2
   source(file.path(code_dir, "05_export_results", "Fig_03_MWAS_forest.R"))    # Fig. 3
-  source(file.path(code_dir, "05_export_results", "Fig_04_MCA.R"))            # Fig. 4 + Supp Fig. 4
-  
+  source(file.path(code_dir, "05_export_results", "Fig_04_MCA.R"))            # Fig. 4
+
   # supplementary figures
   source(file.path(code_dir, "05_export_results", "SF_02_PERMANOVA.R"))       # Supp Fig. 2
-  source(file.path(code_dir, "05_export_results", "SF_03_MWAS_pathway.R")) # Supp Figs. 3
-  source(file.path(code_dir, "05_export_results", "SF_04_MCA_InterSig.R"))    # Supp Fig. 5
-  # source(file.path(code_dir, "05_export_results", "SF_05_OverlapBias.R"))
+  source(file.path(code_dir, "05_export_results", "SF_03_MWAS_pathway.R"))    # Supp Figs. 3
+  source(file.path(code_dir, "05_export_results", "SF_04_05_OverlapBias.R"))  # Supp Figs. 4 and 5
+  source(file.path(code_dir, "05_export_results", "SF_06_MCA_InterSig.R"))    # Supp Fig. 6
+  # the IV results are reported in Supplementary Table 3b, not as a figure
+  # source(file.path(code_dir, "05_export_results", "SF_xx_MWAS_ivreg.R"))
   # source(file.path(code_dir, "05_export_results", "SF_xx_MCA_corrPlots.R"))
   # source(file.path(code_dir, "05_export_results", "SF_xx_MWAS_trajectory.R"))
   # source(file.path(code_dir, "05_export_results", "SF_xx_MWAS_vs_LIMMA.R"))
-  # source(file.path(code_dir, "05_export_results", "SF_xx_MWAS_ivreg.R"))
   # source(file.path(code_dir, "05_export_results", "SF_xx_MCA_signHeatmap.R"))
   # source(file.path(code_dir, "05_export_results", "SF_xx_Story.R"))
-  
+
   # supplementary tables
-  source(file.path(code_dir, "05_export_results", "ST_03_MWAS.R"))
-  source(file.path(code_dir, "05_export_results", "ST_04_MCA.R"))
+  source(file.path(code_dir, "05_export_results", "ST_03_MWAS.R"))           # Supp Table 3
+  source(file.path(code_dir, "05_export_results", "ST_04_MCA.R"))            # Supp Table 4
 
 }
 

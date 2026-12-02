@@ -49,9 +49,9 @@ metanno <- readRDS("../Output/Data/00_CALERIE_QC/CALERIE_metanno.rds")
 df_iv <- readRDS("../Output/Data/00_CALERIE_QC/CALERIE_sampleanno_df_iv.rds")
 
 # Load CALERIE delta-metabolome
+# delta_pheno and delta_only are not used here; the scripts that need them
+# read them from the same directory.
 delta_mat   <- readRDS("../Output/Data/00_CALERIE_QC/CALERIE_delta_mat.rds")
-delta_pheno <- readRDS("../Output/Data/00_CALERIE_QC/CALERIE_delta_pheno.rds")
-delta_only  <- readRDS("../Output/Data/00_CALERIE_QC/CALERIE_delta_only.rds")
 
 
 #################################
@@ -72,7 +72,7 @@ results_will <- FAST_omics_WAS(
   omics_type = "Metabolomics",
   additional_covariates = c("baseline_age_c38", "baseline_bmi", "bmistrat", "deidsite",
                             "pc1", "pc2", "pc3"),
-  n_cores = 4 
+  n_cores = 4
 )
 
 # Extract results — new return structure
@@ -83,13 +83,10 @@ res_will_female <- results_will$analysis_change$female$treatment_effects
 res_will_male   <- results_will$analysis_change$male$treatment_effects
 
 # Define thresholds
+# lfc_thresh is not used here but is relied on by Fig_02_MWAS_volcano.R,
+# SF_xx_MWAS_trajectory.R and xx_plot_lipidome.R.
 fdr_thresh <- 0.05
-lfc_thresh <- 0 
-
-# # ----------------------------------------------
-# # Plot FAST_omics_WAS results
-# # ----------------------------------------------
-
+lfc_thresh <- 0
 
 
 #################################
@@ -124,9 +121,6 @@ design <- model.matrix(~ CR * Time + baseline_age_c38 + baseline_bmi + bmistrat 
 colnames(design) <- make.names(colnames(design))
 
 # Check dimensions
-dim(data.mat)
-dim(design)
-length(pheno_limma$SUBJECT_ID)
 stopifnot(ncol(data.mat) == nrow(design))
 stopifnot(nrow(design) == length(pheno_limma$SUBJECT_ID))
 
@@ -167,10 +161,6 @@ res_limma_simple <- res_limma %>%
     t,
     B
   )
-
-# # ----------------------------------------------
-# # Plot vanilla limma results
-# # ----------------------------------------------
 
 
 #################################
@@ -240,8 +230,10 @@ df_test     <- df_ivreg
 df_test$delta_met <- as.numeric(omics[met_test, df_ivreg$SAMPLE_ID]) -
   as.numeric(omics[met_test, df_ivreg$BASELINE_SAMPLE])
 fit_test <- AER::ivreg(
-  delta_met ~ pctcr_scaled * factor(FU) + age + bmi + FEMALE |
-    TREATMENT_GROUP * factor(FU) + age + bmi + FEMALE,
+  delta_met ~ pctcr_scaled * factor(FU) + baseline_age_c38 + baseline_bmi +
+    bmistrat + deidsite + FEMALE + pc1 + pc2 + pc3 |
+    TREATMENT_GROUP * factor(FU) + baseline_age_c38 + baseline_bmi +
+    bmistrat + deidsite + FEMALE + pc1 + pc2 + pc3,
   data = df_test
 )
 message("Coefficient names: ", paste(rownames(summary(fit_test)$coefficients), collapse = ", "))
@@ -255,54 +247,56 @@ results_ivreg   <- list()
 
 for (i in seq_along(met_names)) {
   tryCatch({
-    
+
     met <- met_names[i]
-    
+
     fu_vals       <- as.numeric(omics[met, df_ivreg$SAMPLE_ID])
     baseline_vals <- as.numeric(omics[met, df_ivreg$BASELINE_SAMPLE])
     delta_met     <- fu_vals - baseline_vals
-    
+
     if (sd(delta_met, na.rm = TRUE) < 1e-8) next
-    
+
     df <- df_ivreg
     df$delta_met <- delta_met
     df <- df %>% dplyr::filter(!is.na(delta_met), !is.na(pctcr_scaled))
-    
+
     if (nrow(df) < 30) next
-    
+
     fit_iv <- AER::ivreg(
-      delta_met ~ pctcr_scaled * factor(FU) + age + bmi + FEMALE |
-        TREATMENT_GROUP * factor(FU) + age + bmi + FEMALE,
+      delta_met ~ pctcr_scaled * factor(FU) + baseline_age_c38 + baseline_bmi +
+        bmistrat + deidsite + FEMALE + pc1 + pc2 + pc3 |
+        TREATMENT_GROUP * factor(FU) + baseline_age_c38 + baseline_bmi +
+        bmistrat + deidsite + FEMALE + pc1 + pc2 + pc3,
       data = df
     )
-    
+
     coefs <- summary(fit_iv)$coefficients
-    
+
     if (!"pctcr_scaled" %in% rownames(coefs)) next
-    
+
     # --- 12M ---
     est_12M <- coefs["pctcr_scaled", "Estimate"]
     se_12M  <- coefs["pctcr_scaled", "Std. Error"]
     p_12M   <- coefs["pctcr_scaled", "Pr(>|t|)"]
-    
+
     # --- 24M ---
     if (!"pctcr_scaled:factor(FU)3" %in% rownames(coefs)) next
-    
+
     est_24M <- est_12M + coefs["pctcr_scaled:factor(FU)3", "Estimate"]
-    
+
     vcov_mat <- vcov(fit_iv)
     if (!all(c("pctcr_scaled", "pctcr_scaled:factor(FU)3") %in% rownames(vcov_mat))) next
-    
+
     se_24M <- sqrt(
       vcov_mat["pctcr_scaled", "pctcr_scaled"] +
         vcov_mat["pctcr_scaled:factor(FU)3", "pctcr_scaled:factor(FU)3"] +
         2 * vcov_mat["pctcr_scaled", "pctcr_scaled:factor(FU)3"]
     )
-    
+
     t_24M  <- est_24M / se_24M
     df_res <- fit_iv$df.residual
     p_24M  <- 2 * pt(abs(t_24M), df = df_res, lower.tail = FALSE)
-    
+
     results_ivreg[[met]] <- data.frame(
       ANALYTE_NAME = met,
       FU_label     = c("12M", "24M"),
@@ -311,7 +305,7 @@ for (i in seq_along(met_names)) {
       P_VALUE      = c(p_12M, p_24M),
       stringsAsFactors = FALSE
     )
-    
+
   }, error = function(e) {
     message("Skipping: ", met, " | ", e$message)
   })
@@ -346,18 +340,9 @@ res_ivreg <- res_ivreg %>%
     FU_label = factor(FU_label, levels = c("12M", "24M"))
   )
 
-# how many unique metabolites are significant in ivreg?
-res_ivreg %>%
-  dplyr::filter(BH_P_VALUE < 0.05) %>%
-  dplyr::group_by(ANALYTE_NAME) %>%
-  dplyr::summarise(
-    timepoints    = paste(FU_label, collapse = " & "),
-    n_timepoints  = dplyr::n(),
-    .groups = "drop"
-  ) %>%
-  dplyr::arrange(dplyr::desc(n_timepoints))
-
 # compare ivreg vs FAST_omics_WAS t-statistics at 12M and 24M
+# SF_07_MWAS_ivreg.R reports the counts, the first stage and the
+# IV-vs-ITT comparison from this object.
 ivreg_vs_itt <- res_ivreg %>%
   dplyr::mutate(
     ivreg_t = estimate / SE,
@@ -367,37 +352,10 @@ ivreg_vs_itt <- res_ivreg %>%
     res_will %>%
       dplyr::mutate(itt_t = EFFECT_SIZE / SE) %>%
       dplyr::select(ANALYTE_NAME, FU, itt_t,
-                    itt_effect = EFFECT_SIZE, 
+                    itt_effect = EFFECT_SIZE,
                     itt_fdr = BH_P_VALUE),
     by = c("ANALYTE_NAME", "FU_num" = "FU")
   )
-
-# Spearman correlation between ivreg t and ITT t at each timepoint
-ivreg_vs_itt %>%
-  dplyr::group_by(FU_label) %>%
-  dplyr::summarise(
-    spearman_rho = cor(ivreg_t, itt_t,
-                       method = "spearman",
-                       use    = "complete.obs"),
-    n            = dplyr::n(),
-    .groups      = "drop"
-  )
-
-# also check: do the 8 ivreg-significant metabolites rank highly in ITT?
-res_ivreg %>%
-  dplyr::filter(BH_P_VALUE < 0.05) %>%
-  dplyr::mutate(FU_num = dplyr::if_else(FU_label == "12M", 2L, 3L)) %>%
-  dplyr::left_join(
-    res_will %>%
-      dplyr::mutate(
-        itt_t    = EFFECT_SIZE / SE,
-        itt_rank = rank(-abs(EFFECT_SIZE / SE))
-      ) %>%
-      dplyr::select(ANALYTE_NAME, FU, itt_t, itt_rank, itt_fdr = BH_P_VALUE),
-    by = c("ANALYTE_NAME", "FU_num" = "FU")
-  ) %>%
-  dplyr::select(ANALYTE_NAME, FU_label, estimate, BH_P_VALUE, itt_t, itt_rank, itt_fdr) %>%
-  dplyr::arrange(FU_label, dplyr::desc(abs(estimate)))
 
 
 ################################################
@@ -456,7 +414,7 @@ message("Attenuated: ", sum(trajectory_df$trajectory == "Attenuated"))
 
 
 ################################################
-# 
+# CR and AL mean change per metabolite per timepoint
 ################################################
 
 # --------------------------------
@@ -545,49 +503,12 @@ res_will_annotated <- res_will %>%
     by = c("ANALYTE_NAME", "FU_label")
   )
 
-# --------------------------------
-# Generate omics_means i.e. mean absolute levels of metabolite per group per timepoint
-# --------------------------------
-
-# transpose to samples x metabolites
-omics_t <- omics %>%
-  t() %>%
-  as.data.frame() %>%
-  tibble::rownames_to_column("SAMPLE_ID")
-
-# merge with sample annotations
-omics_long <- omics_t %>%
-  tidyr::pivot_longer(
-    cols     = -SAMPLE_ID,
-    names_to  = "ANALYTE_NAME",
-    values_to = "level"
-  ) %>%
-  dplyr::left_join(
-    pheno %>%
-      dplyr::select(SAMPLE_ID, TREATMENT_GROUP, FU, FU_label),
-    by = "SAMPLE_ID"
-  ) %>%
-  dplyr::mutate(
-    group = dplyr::if_else(TREATMENT_GROUP == 1, "CR", "AL")
-  )
-
-# mean absolute levels per group per timepoint
-omics_means <- omics_long %>%
-  dplyr::group_by(ANALYTE_NAME, group, FU_label, FU) %>%
-  dplyr::summarise(
-    mean_level = mean(level, na.rm = TRUE),
-    se_level   = sd(level, na.rm = TRUE) / sqrt(dplyr::n()),
-    n          = dplyr::n(),
-    .groups    = "drop"
-  )
-
 
 ################################################
 # Export objects for ST2 generation
 ################################################
 
-# load metanno
-metanno_calerie <- readRDS("../Output/Data/00_CALERIE_QC/CALERIE_metanno.rds")
+metanno_calerie <- metanno
 
 st2_export <- list(
   res_will           = res_will,
@@ -600,8 +521,7 @@ st2_export <- list(
   res_ivreg          = res_ivreg,
   ivreg_vs_itt       = ivreg_vs_itt,
   trajectory_df      = trajectory_df,
-  res_will_annotated = res_will_annotated,
-  omics_means        = omics_means
+  res_will_annotated = res_will_annotated
 )
 saveRDS(st2_export, "../Output/Data/01_CALERIE_primary/ST2_export_objects.rds")
 

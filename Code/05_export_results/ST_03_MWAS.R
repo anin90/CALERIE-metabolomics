@@ -282,13 +282,13 @@ write_formatted_sheet <- function(wb, sheet_name, df,
                                   title_text    = NULL,
                                   freeze_row    = 3,
                                   highlight_col = NULL) {
-  
+
   openxlsx::addWorksheet(
     wb, sheet_name,
     tabColour = "#4A6FA5",
     gridLines = FALSE
   )
-  
+
   if (!is.null(title_text)) {
     openxlsx::writeData(wb, sheet_name, title_text, startRow = 1, startCol = 1)
     openxlsx::addStyle(wb, sheet_name, style_title,
@@ -300,7 +300,7 @@ write_formatted_sheet <- function(wb, sheet_name, df,
   } else {
     data_start_row <- 2
   }
-  
+
   openxlsx::writeData(
     wb, sheet_name, df,
     startRow    = data_start_row,
@@ -310,7 +310,7 @@ write_formatted_sheet <- function(wb, sheet_name, df,
     borderStyle = "thin",
     borderColour = "#D5D8DC"
   )
-  
+
   n_rows <- nrow(df)
   for (i in seq_len(n_rows)) {
     sty <- if (i %% 2 == 0) style_even else style_odd
@@ -320,7 +320,7 @@ write_formatted_sheet <- function(wb, sheet_name, df,
       gridExpand = TRUE, stack = FALSE
     )
   }
-  
+
   if (!is.null(highlight_col)) {
     col_idx <- which(colnames(df) == highlight_col)
     if (length(col_idx) > 0) {
@@ -331,7 +331,7 @@ write_formatted_sheet <- function(wb, sheet_name, df,
       )
     }
   }
-  
+
   decimal_cols <- which(colnames(df) %in% c(
     "fast_effect", "fast_se", "fast_t", "fast_p", "fast_fdr",
     "limma_effect", "limma_t", "limma_p", "limma_fdr",
@@ -339,7 +339,7 @@ write_formatted_sheet <- function(wb, sheet_name, df,
     "itt_effect", "itt_t", "itt_fdr",
     "spearman_rho", "spearman_p"
   ))
-  
+
   if (length(decimal_cols) > 0) {
     openxlsx::addStyle(
       wb, sheet_name, style_numeric,
@@ -347,9 +347,9 @@ write_formatted_sheet <- function(wb, sheet_name, df,
       cols = decimal_cols, gridExpand = TRUE, stack = TRUE
     )
   }
-  
+
   openxlsx::freezePane(wb, sheet_name, firstActiveRow = freeze_row + 1)
-  
+
   col_widths <- sapply(seq_len(ncol(df)), function(i) {
     col_data <- df[[i]]
     col_name_width <- nchar(colnames(df)[i])
@@ -374,9 +374,17 @@ openxlsx::modifyBaseFont(wb, fontSize = 10, fontName = "Arial")
 
 write_formatted_sheet(
   wb,
-  sheet_name    = "1_FAST_omics_WAS",
+  sheet_name    = "3a_MWAS",
   df            = sheet_fast,
-  title_text    = "Supplementary Table 1a. CALERIE FAST_omics_WAS results: CR-induced metabolite changes at 6M, 12M, and 24M follow-up (all 891 measured metabolites).",
+  title_text    = "Supplementary Table 3a. CALERIE metabolome-wide association study (MWAS) results: intention-to-treat CR effects on each of the 891 measured metabolites at 6M, 12M and 24M follow-up.",
+  highlight_col = "refmet_standardized_name"
+)
+
+write_formatted_sheet(
+  wb,
+  sheet_name    = "3b_ivreg",
+  df            = sheet_ivreg,
+  title_text    = "Supplementary Table 3b. Instrumental variable regression results: CR effects expressed per 20% caloric restriction at 12M and 24M, with treatment assignment as the instrument.",
   highlight_col = "refmet_standardized_name"
 )
 
@@ -387,7 +395,7 @@ write_formatted_sheet(
 #   title_text    = "Supplementary Table 1b. CALERIE vanilla LIMMA results: CR-induced metabolite changes at 6M, 12M, and 24M follow-up (all 891 measured metabolites).",
 #   highlight_col = "refmet_standardized_name"
 # )
-# 
+#
 # write_formatted_sheet(
 #   wb,
 #   sheet_name    = "3_FAST_vs_LIMMA_concordance",
@@ -395,15 +403,8 @@ write_formatted_sheet(
 #   title_text    = "Supplementary Table 1c. Spearman correlation between FAST_omics_WAS and vanilla LIMMA t-statistics at each follow-up timepoint.",
 #   highlight_col = "followup"
 # )
-# 
-# write_formatted_sheet(
-#   wb,
-#   sheet_name    = "4_ivreg_pctCR",
-#   df            = sheet_ivreg,
-#   title_text    = "Supplementary Table 1d. Instrumental variable regression results: dose-dependent associations with %CR achieved at 12M and 24M (effect size per 20% CR increment).",
-#   highlight_col = "refmet_standardized_name"
-# )
-# 
+
+#
 # write_formatted_sheet(
 #   wb,
 #   sheet_name    = "5_ivreg_vs_ITT_concordance",

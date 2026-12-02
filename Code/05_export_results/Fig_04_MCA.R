@@ -77,12 +77,12 @@ included_profiles <- c(
   # --- Chronological age / survival ---
   "Age (Darst)", "Age (Bunning)", "Age (Sebastiani)", "Age (Li)",
   "Survival (Wang)",
-  
+
   # --- Cardiometabolic risk / obesity risk ---
   "BMI (Li)", "BMI (Tessier)",
   "T2D (Li)", "T2D (Morze)",
   "GFR (Ghosh)", "GFR (Sekula)",
-  
+
   # --- Lifestyle ---
   "Sedentary lifestyle (Li)", "Sedentary lifestyle (Tessier)",
   "Smoking (Li)", "Smoking (Tessier)"
@@ -382,16 +382,16 @@ bar_plot_theme <- function() {
 make_bar_panel <- function(keep_labels, nrow = 1,
                            show_fill_legend = FALSE,
                            add_legend_dummy = FALSE) {
-  
+
   d <- bar_plot_df %>%
     dplyr::filter(as.character(panel_label) %in% keep_labels) %>%
     dplyr::mutate(panel_label = factor(panel_label, levels = keep_labels))
-  
+
   p <- ggplot2::ggplot(
     d,
     ggplot2::aes(x = fu_plot, y = spearman_rho_t, fill = domain, alpha = fu_plot)
   )
-  
+
   # zero-width bars so the full fill legend renders even when a panel
   # contains only a subset of the domains
   if (add_legend_dummy) {
@@ -401,7 +401,7 @@ make_bar_panel <- function(keep_labels, nrow = 1,
       width = 0, inherit.aes = FALSE
     )
   }
-  
+
   p +
     ggplot2::geom_col(width = 0.9) +
     ggplot2::geom_hline(yintercept = 0, color = "grey30", linewidth = 0.3) +
@@ -568,7 +568,7 @@ print(meta_k_summary)
 if (nrow(meta_input_df) == 0) {
   warning("No outcome reaches k >= 3; skipping PATH B.")
 } else {
-  
+
   # ---- B2. Random-effects meta-analysis per outcome x timepoint ----
   meta_results <- meta_input_df %>%
     dplyr::group_by(outcome, fu_plot) %>%
@@ -607,15 +607,15 @@ if (nrow(meta_input_df) == 0) {
       meta_domain = unname(meta_domain_map[outcome]),
       excl0       = pooled_rho_lo > 0 | pooled_rho_hi < 0
     )
-  
+
   message("PATH B BH family: ", nrow(meta_results), " pooled tests")
-  
+
   outcome_levels_meta <- intersect(outcome_order_pref, unique(meta_results$outcome))
-  
+
   # ---- B3. Meta-analysis panel -----------------------------
   make_meta_panel <- function(outcome_levels, nrow = 1,
                               ncol = length(outcome_levels)) {
-    
+
     meta_results %>%
       dplyr::filter(outcome %in% outcome_levels) %>%
       dplyr::mutate(outcome = factor(outcome, levels = outcome_levels)) %>%
@@ -697,17 +697,17 @@ if (nrow(meta_input_df) == 0) {
                                                      margin = ggplot2::margin(l = 1, r = 4))
       )
   }
-  
+
   p_meta_all <- make_meta_panel(outcome_levels_meta, nrow = 1)
-  
+
   # ---- B4. Save --------------------------------------------
   meta_w <- max(2.5, 2.0 * length(outcome_levels_meta))
-  
+
   ggplot2::ggsave(
     "../Output/Manuscript/03_supplementary/00_tbd/SF_xx_MCA_meta.png",
     p_meta_all, width = meta_w, height = 1.5, dpi = 300
   )
-  
+
   # ---- B5. Source data -------------------------------------
   source_data_meta <- meta_results %>%
     dplyr::arrange(factor(outcome, levels = outcome_levels_meta), fu_plot) %>%
@@ -718,7 +718,7 @@ if (nrow(meta_input_df) == 0) {
       p_value, q,
       Q_stat, Q_pval, I2
     )
-  
+
   # write.csv(
   #   source_data_meta,
   #   "../Output/Manuscript/03_supplementary/00_tbd/SourceData_SF_xx_MCA_meta.csv",

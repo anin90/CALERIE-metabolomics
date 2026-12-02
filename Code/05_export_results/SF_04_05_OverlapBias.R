@@ -1,5 +1,5 @@
 ####################################
-# SF_xx_OverlapBias.R
+# SF_04_05_OverlapBias.R
 #
 # Does the set of metabolites shared between CALERIE and each external
 # association profile differ from the metabolites that are NOT shared?
@@ -27,8 +27,31 @@
 # SECTION 0 verifies that the overlap and orientation reconstructed here
 # reproduce the published rho values. If they do not, the script stops.
 #
-# Output: a multipage PDF walking through the argument one page at a time,
-# plus a two-panel PNG for the supplement, plus source data for each test.
+# OUTPUTS
+#
+# Manuscript (../Output/Manuscript/03_supplementary/):
+#   SF_4_met_overlap.png            Supplementary Fig. 5
+#   SF_5_abs_tstat_diff.png         Supplementary Fig. 5, panels a and b
+#   SourceData_SF_4_met_overlap.csv
+#   SourceData_SF_5_abs_tstat_diff.csv
+#
+# Review copy (../Output/Manuscript/03_supplementary/00_tbd/):
+#   SF_5_overlap_bias.pdf           every page, including the signed t,
+#                                   the common core and the sweep over k
+#   SourceData_SF_5_*.csv           one file per test
+#
+# Only the two cited figures become PNGs. The core-set and k material stays
+# in the PDF - it is sensitivity work, not manuscript content.
+#
+# Supplementary Fig. 5 is two panels but two tests, not one three-group
+# test: panel a compares CALERIE CR t-statistics, panel b compares each
+# external profile's own t-statistics. "Shared" is a different set of
+# numbers in each, so the families are BH-adjusted separately (45 and 15).
+#
+# Colour vocabulary, used in every figure here:
+#   teal        = measured on both sides
+#   gold brown  = measured only in CALERIE
+#   dark brown  = measured only in the external profile
 ####################################
 
 start_time <- proc.time()
@@ -51,10 +74,14 @@ source(file.path(code_dir, "00_setup", "00_paths.R"))
 source(file.path(code_dir, "00_setup", "01_packages.R"))
 source(file.path(code_dir, "00_setup", "02_source_functions.R"))
 
-ext_dir <- "../Output/Data/02_external_signatures"
-out_fig <- "../Output/Manuscript/03_supplementary/00_tbd"
-out_src <- "../Output/Manuscript/03_supplementary/00_tbd"
-dir.create(out_fig, recursive = TRUE, showWarnings = FALSE)
+ext_dir  <- "../Output/Data/02_external_signatures"
+# manuscript figures and their source data
+supp_dir <- "../Output/Manuscript/03_supplementary"
+# the full review PDF and the per-test source data
+out_fig  <- "../Output/Manuscript/03_supplementary/00_tbd"
+out_src  <- "../Output/Manuscript/03_supplementary/00_tbd"
+dir.create(supp_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(out_fig,  recursive = TRUE, showWarnings = FALSE)
 
 
 # ============================================================
@@ -618,7 +645,7 @@ plain_theme <- ggplot2::theme_bw(base_size = 10) +
     panel.grid.major = ggplot2::element_blank(),
     panel.grid.minor = ggplot2::element_blank(),
     strip.background = ggplot2::element_rect(fill = "grey95", colour = NA),
-    strip.text       = ggplot2::element_text(size = 7, face = "bold"),
+    strip.text       = ggplot2::element_text(size = 5.5, face = "bold"),
     axis.text        = ggplot2::element_text(size = 7),
     axis.title       = ggplot2::element_text(size = 9),
     legend.position  = "bottom",
@@ -633,7 +660,13 @@ grp_cols <- c("Shared with external" = "#01665E",
               "Unique to CALERIE"    = "#BF812D")
 
 mirror_cols <- c("Shared with CALERIE" = "#01665E",
-                 "Unique to external"  = "#BF812D")
+                 "Unique to external"  = "#8C510A")
+
+# Supplementary Fig. 5 needs all three categories in one legend. Same
+# vocabulary: teal shared, gold brown ours only, dark brown theirs only.
+three_cols <- c("Unique to CALERIE"  = "#BF812D",
+                "Shared"             = "#01665E",
+                "Unique to external" = "#8C510A")
 
 set_cols <- c("In core"      = "#542788",
               "Outside core" = "grey75")
@@ -776,6 +809,117 @@ page_mirror <- ext_all %>%
   plain_theme +
   ggplot2::theme(axis.text.x = ggplot2::element_blank(),
                  axis.ticks.x = ggplot2::element_blank())
+
+# ---- SUPPLEMENTARY FIG. 4: metabolite overlap ----------------
+#
+# Two shared counts exist in principle: how many CALERIE metabolites a
+# profile also reports, and how many of theirs we also measure. They can
+# differ if either naming scheme collapses several source entries onto one
+# RefMet name. They are identical for all 15 profiles here, which is why a
+# single three-segment bar is well defined. The check stops the script
+# rather than drawing a bar that double-counts the shared segment.
+
+counts_df <- overlap_counts %>%
+  dplyr::transmute(
+    study_label = as.character(study_label),
+    shared_cal  = n_overlap_rebuilt,
+    unique_cal  = n_outside
+  ) %>%
+  dplyr::left_join(
+    mirror_res %>%
+      dplyr::transmute(
+        study_label = as.character(study_label),
+        shared_ext  = n_in,
+        unique_ext  = n_out
+      ),
+    by = "study_label"
+  )
+
+bad_counts <- counts_df %>%
+  dplyr::filter(is.na(shared_ext) | shared_cal != shared_ext)
+if (nrow(bad_counts) > 0) {
+  print(as.data.frame(bad_counts), row.names = FALSE)
+  stop("The two shared counts disagree for the profiles above, so one ",
+       "stacked bar would double-count the shared segment. Draw the two ",
+       "panels separately, or resolve the RefMet collapsing first.")
+}
+
+counts_df <- counts_df %>%
+  dplyr::transmute(study_label, unique_cal, shared = shared_cal, unique_ext,
+                   union_total = unique_cal + shared_cal + unique_ext)
+
+cat("\n--- metabolite overlap, both sides ---\n")
+print(as.data.frame(counts_df), row.names = FALSE)
+
+page_overlap <- counts_df %>%
+  tidyr::pivot_longer(c(unique_cal, shared, unique_ext),
+                      names_to = "group", values_to = "n") %>%
+  dplyr::mutate(
+    group = dplyr::case_when(
+      group == "unique_cal" ~ "Unique to CALERIE",
+      group == "shared"     ~ "Shared",
+      TRUE                  ~ "Unique to external"
+    ),
+    # geom_col draws the first level last, so the levels are reversed here
+    # to put the segments on the page in the order the legend lists them:
+    # unique to CALERIE, shared, unique to external.
+    group       = factor(group, levels = rev(names(three_cols))),
+    study_label = factor(as.character(study_label), levels = rev(panel_order))
+  ) %>%
+  ggplot2::ggplot(ggplot2::aes(x = n, y = study_label, fill = group)) +
+  ggplot2::geom_col(width = 0.7) +
+  ggplot2::geom_text(ggplot2::aes(label = n),
+                     position = ggplot2::position_stack(vjust = 0.5),
+                     size = 2.5, colour = "white") +
+  ggplot2::scale_fill_manual(values = three_cols,
+                             breaks = names(three_cols)) +
+  ggplot2::labs(x = "Metabolites", y = NULL) +
+  plain_theme
+
+
+# ---- external signed t, shared vs unique ---------------------
+# The mirror page above plots |external t|. Direction is the other half of
+# the same question, so the signed version is built here. PDF only.
+
+page_mirror_signed <- ext_all %>%
+  dplyr::mutate(
+    study_label = ord(study_label),
+    group = ifelse(refmet_standardized_name %in% cal_mets,
+                   "Shared with CALERIE", "Unique to external"),
+    group = factor(group, levels = c("Shared with CALERIE",
+                                     "Unique to external"))
+  ) %>%
+  ggplot2::ggplot(ggplot2::aes(x = group, y = external_t, fill = group)) +
+  ggplot2::geom_hline(yintercept = 0, colour = "grey80", linewidth = 0.3) +
+  ggplot2::geom_boxplot(outlier.size = 0.3, outlier.alpha = 0.4,
+                        linewidth = 0.3, width = 0.6) +
+  ggplot2::geom_text(
+    data = mirror_res %>% dplyr::mutate(
+      study_label = ord(study_label),
+      label = paste0("q=", signif(q_signed, 2))),
+    inherit.aes = FALSE,
+    ggplot2::aes(x = 1.5, y = Inf, label = label),
+    vjust = 1.6, size = 2.1, colour = "grey25"
+  ) +
+  ggplot2::facet_wrap(~ study_label, nrow = 3, scales = "free_y") +
+  ggplot2::scale_fill_manual(values = mirror_cols) +
+  ggplot2::labs(x = NULL, y = "External profile t-statistic") +
+  plain_theme +
+  ggplot2::theme(axis.text.x  = ggplot2::element_blank(),
+                 axis.ticks.x = ggplot2::element_blank())
+
+
+# ---- SUPPLEMENTARY FIG. 5: the two |t| panels stacked --------
+#
+# PNG only. Each panel keeps its own facet grid and its own free y: CALERIE
+# t runs to about +-4 and the external profiles past +-16, so a shared y
+# axis would flatten the CALERIE boxes. The PDF prints the two panels as
+# separate pages instead, which is why this object is not in the PDF list.
+
+fig5 <- patchwork::wrap_plots(page_abst, page_mirror, ncol = 1) +
+  patchwork::plot_annotation(tag_levels = "a") &
+  ggplot2::theme(plot.tag = ggplot2::element_text(size = 11, face = "bold"))
+
 
 # ---- NOT PRINTED: pathway composition ------------------------
 comp_long <- box_df %>%
@@ -1045,17 +1189,19 @@ page_k_sweep <- core_sensitivity %>%
 # ---- write the PDF -------------------------------------------
 pdf_path <- file.path(out_fig, "SF_5_overlap_bias.pdf")
 grDevices::pdf(pdf_path, width = 8, height = 5, onefile = TRUE)
-print(page_counts)      # 1  overlap size
-print(page_t)           # 2  CALERIE t, shared vs not
-print(page_abst)        # 3  |CALERIE t|, shared vs not
-print(page_mirror)      # 4  |external t|, shared vs unique
-# print(page_comp)      #    pathway composition - not shown
-print(page_curve)       # 5  how the core is defined
-print(page_example)     # 6  worked example
-print(page_scatter)     # 7  all 15 correlations
-print(page_bars)        # 8  rho full vs core
-print(page_rho_scatter) # 9  same, one frame
-print(page_k_sweep)     # 10 sweep over k
+print(page_overlap)        #  1  Supp Fig. 4 as submitted
+print(page_abst)           #  2  Supp Fig. 5a as submitted
+print(page_mirror)         #  3  Supp Fig. 5b as submitted
+print(page_counts)         #  4  overlap size, CALERIE side only
+print(page_t)              #  5  CALERIE t, signed
+print(page_mirror_signed)  #  6  external t, signed
+# print(page_comp)         #     pathway composition - not shown
+print(page_curve)          #  7  how the core is defined
+print(page_example)        #  8  worked example
+print(page_scatter)        #  9  all 15 correlations
+print(page_bars)           # 10  rho full vs core
+print(page_rho_scatter)    # 11  same, one frame
+print(page_k_sweep)        # 12  sweep over k
 # print(page_size)      #    |rho| vs overlap size - not shown
 # if (!is.null(page_prefilter)) print(page_prefilter)   # not shown
 grDevices::dev.off()
@@ -1063,7 +1209,61 @@ message("Wrote ", pdf_path)
 
 
 # ============================================================
-# SOURCE DATA
+# MANUSCRIPT FIGURES
+#
+# Only the two cited figures become PNGs. Fig. 5 is taller than the PDF
+# page because it carries both panels.
+# ============================================================
+
+ggplot2::ggsave(
+  file.path(supp_dir, "SF_4_met_overlap.png"),
+  page_overlap, width = 5, height = 4, dpi = 300
+)
+
+ggplot2::ggsave(
+  file.path(supp_dir, "SF_5_abs_tstat_diff.png"),
+  fig5, width = 7, height = 7, dpi = 300
+)
+
+message("Wrote SF 4 and SF 5 to ", supp_dir)
+
+
+# ============================================================
+# MANUSCRIPT SOURCE DATA
+#
+# One file per cited figure. Fig. 5 carries both panels, flagged by the
+# panel and side columns; the absolute-t columns come first because those
+# are what the figure plots, with the signed-t columns kept alongside.
+# ============================================================
+
+write.csv(counts_df,
+          file.path(supp_dir, "SourceData_SF_4_met_overlap.csv"),
+          row.names = FALSE)
+
+write.csv(
+  dplyr::bind_rows(
+    bias_res %>%
+      dplyr::transmute(panel = "a", side = "CALERIE CR", study_label,
+                       fu_plot = as.character(fu_plot),
+                       n_in, n_out, median_at_in, median_at_out,
+                       shift_abs_t, p_abs, q_abs,
+                       median_t_in, median_t_out, shift_t,
+                       p_signed, q_signed),
+    mirror_res %>%
+      dplyr::transmute(panel = "b", side = "External profile", study_label,
+                       fu_plot = NA_character_,
+                       n_in, n_out, median_at_in, median_at_out,
+                       shift_abs_t, p_abs, q_abs,
+                       median_t_in, median_t_out,
+                       shift_t = median_t_in - median_t_out,
+                       p_signed, q_signed)
+  ),
+  file.path(supp_dir, "SourceData_SF_5_abs_tstat_diff.csv"),
+  row.names = FALSE)
+
+
+# ============================================================
+# SOURCE DATA, PER TEST (review copy)
 # ============================================================
 
 write.csv(bias_res,

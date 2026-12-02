@@ -102,44 +102,44 @@ n_mets_df <- tibble::tribble(
 # --------------------------------
 
 external_sig_static <- tibble::tribble(
-  
+
   ~signature_label,                ~study,           ~cohort,                                      ~n_participants,  ~n_cases_outcome,        ~platform,                                       ~exposure_contrast,                                ~comparison_groups,                                        ~high_metabolite_means,                              ~statistical_model,                                                                        ~effect_measure,        ~how_external_t_computed,                                                              ~data_source,
-  
+
   # Mortality
   "Mortality (Wang)",              "Wang 2023",       "NHS/NHSII/HPFS (USA)",                       "11,634",         "4,288 deaths",          "Broad Institute LC-MS (plasma)",                "All-cause mortality",                             "Died vs survived (prospective follow-up)",                "Higher all-cause mortality risk",                   "CoxPH: mortality ~ metabolite + age + BMI + smoking + PA + diet + covariates",            "log(HR)",              "log(HR) back-calculated from HR (95% CI); no sign flip (positive = higher mortality risk)",  "Supplementary Data 1 (41467_2023_41515_MOESM4_ESM.xlsx)",
   "Mortality (Monti)",             "Monti 2026",      "NECS (New England Centenarian Study)",        "213",            "N/A (survival endpoint)", "Metabolon untargeted (serum, LC/MS)",          "Post-collection survival",                        "Shorter vs longer post-collection survival (CoxPH)",      "Higher mortality risk",                             "CoxPH: h(t) ~ metabolite + age + sex + serum_storage + education + batch",                "log(HR)",              "log(HR) / SE (positive = higher mortality risk)",                                           "Supplementary Material 7 (11357_2026_2174_MOESM7_ESM.xlsx)",
-  
+
   # T2D
   "T2D (Li)",                      "Li 2026",         "UK Biobank + replication cohorts",            "~250,000",       "T2D incidence",         "Metabolon untargeted (plasma, fasting)",        "Incident T2D risk",                               "Developed T2D vs did not (prospective)",                  "Higher incident T2D risk",                          "Cox regression: T2D ~ metabolite + age + sex + BMI + covariates",                        "log(HR)",              "log(HR) / SE back-calculated from HR and p-value",                                          "Supplementary Tables S2, S3 (41591_2025_4105_MOESM3_ESM.xlsx)",
   "T2D (Morze)",                   "Morze 2022",      "Meta-analysis (61 reports, 44 cohorts)",      "71,196",         "11,771 T2D cases",      "Multiple platforms (MS + NMR, plasma + serum)", "Incident T2D risk",                               "Developed T2D vs did not (prospective meta-analysis)",    "Higher incident T2D risk",                          "Random-effects meta-analysis (REML), per 1-SD increase",                                  "Pooled SRR (95% CI)",  "log(SRR) / ((log(CI_hi) - log(CI_lo)) / (2 * 1.96))",                                      "Supplementary Table 7 (T2D_Metabolites_Supplement_01_01_22.pdf)",
-  
+
   # Kidney function
   "GFR (Ghosh)",                   "Ghosh 2024",      "SCAPIS + MDC (Sweden)",                       "~10,000",        "N/A",                   "Metabolon untargeted (plasma/serum, fasting)",  "Estimated eGFR (kidney function)",                "Higher vs lower eGFR (cross-sectional)",                  "Worse kidney function (lower eGFR)",                "Linear regression: metabolite ~ eGFR + age + sex + covariates",                          "Beta",                 "beta / SE; FDR computed in-house (BH)",                                                     "Supplementary Table 4 (41598_2024_59388_MOESM2_ESM.xlsx)",
   "GFR (Sekula)",                  "Sekula 2015",     "KORA F4 (Germany)",                           "1,726",          "N/A",                   "Metabolon untargeted (serum, GC/MS + LC/MS)",   "Creatinine-based eGFR (kidney function)",         "Higher vs lower eGFRcr (cross-sectional)",                "Worse kidney function (lower eGFR)",                "Pearson correlation: r(metabolite, eGFRcr)",                                              "Pearson r",            "t = r*sqrt(N-2)/sqrt(1-r^2); sign flipped (positive = better kidney function)",             "Supplementary Table 2 (ASN.2014111099_ASN2014111099SupplementaryData2.xlsx)",
-  
+
   # Lifestyle — Li
   "BMI (Li)",                      "Li 2026",         "UK Biobank + replication cohorts",            "~250,000",       "N/A",                   "Metabolon untargeted (plasma, fasting)",        "BMI",                                             "Higher vs lower BMI (cross-sectional)",                   "Higher BMI",                                        "Linear regression: metabolite ~ BMI + age + sex + covariates",                           "Beta",                 "beta / SE",                                                                                 "Supplementary Table S16 (41591_2025_4105_MOESM3_ESM.xlsx)",
   "Sedentary lifestyle (Li)",      "Li 2026",         "UK Biobank + replication cohorts",            "~250,000",       "N/A",                   "Metabolon untargeted (plasma, fasting)",        "Physical activity (sign-flipped)",                "Less active vs more active (sign-flipped)",               "More sedentary lifestyle",                          "Linear regression: metabolite ~ physical_activity + covariates",                          "Beta",                 "beta / SE; sign flipped to represent sedentary lifestyle direction",                        "Supplementary Table S16 (41591_2025_4105_MOESM3_ESM.xlsx)",
   "Alcohol (Li)",                  "Li 2026",         "UK Biobank + replication cohorts",            "~250,000",       "N/A",                   "Metabolon untargeted (plasma, fasting)",        "Alcohol intake",                                  "Higher vs lower alcohol intake (cross-sectional)",        "Higher alcohol intake",                             "Linear regression: metabolite ~ alcohol_intake + covariates",                             "Beta",                 "beta / SE",                                                                                 "Supplementary Table S16 (41591_2025_4105_MOESM3_ESM.xlsx)",
   "Smoking (Li)",                  "Li 2026",         "UK Biobank + replication cohorts",            "~250,000",       "N/A",                   "Metabolon untargeted (plasma, fasting)",        "Current smoking",                                 "Current smokers vs non-smokers (cross-sectional)",        "Current smoking",                                   "Linear regression: metabolite ~ smoking_status + covariates",                             "Beta",                 "beta / SE",                                                                                 "Supplementary Table S16 (41591_2025_4105_MOESM3_ESM.xlsx)",
-  
+
   # Lifestyle — Tessier
   "BMI (Tessier)",                 "Tessier 2024",    "NHS/NHSII/HPFS (USA)",                        "11,487",         "N/A",                   "Broad Institute LC-MS (plasma)",                "Normal BMI (18.5-24.9); sign-flipped",            "Overweight/obese vs normal BMI (sign-flipped)",           "Higher/unhealthier BMI",                            "Logistic regression: normal_BMI ~ metabolite + age + fasting + ethnicity + covariates",   "log(OR)",              "log(OR) back-calculated from OR (95% CI); sign flipped to represent high BMI direction",    "Supplementary Table S5 (NIHMS1962992-supplement-4.xlsx)",
   "Sedentary lifestyle (Tessier)", "Tessier 2024",    "NHS/NHSII/HPFS (USA)",                        "11,487",         "N/A",                   "Broad Institute LC-MS (plasma)",                "Moderate-vigorous PA (sign-flipped)",             "Sedentary vs active (sign-flipped)",                      "More sedentary lifestyle",                          "Logistic regression: active ~ metabolite + age + fasting + ethnicity + covariates",       "log(OR)",              "log(OR) back-calculated from OR (95% CI); sign flipped to represent sedentary direction",   "Supplementary Table S8 (NIHMS1962992-supplement-7.xlsx)",
   "Alcohol (Tessier)",             "Tessier 2024",    "NHS/NHSII/HPFS (USA)",                        "11,487",         "N/A",                   "Broad Institute LC-MS (plasma)",                "Low-moderate alcohol (sign-flipped)",             "Heavy vs low-moderate drinkers (sign-flipped)",           "Higher alcohol intake",                             "Logistic regression: low_alcohol ~ metabolite + age + fasting + ethnicity + covariates",  "log(OR)",              "log(OR) back-calculated from OR (95% CI); sign flipped to represent high alcohol direction","Supplementary Table S7 (NIHMS1962992-supplement-6.xlsx)",
   "Smoking (Tessier)",             "Tessier 2024",    "NHS/NHSII/HPFS (USA)",                        "11,487",         "N/A",                   "Broad Institute LC-MS (plasma)",                "Never smoking (sign-flipped)",                    "Current smokers vs never smokers (sign-flipped)",         "Current smoking",                                   "Logistic regression: never_smoking ~ metabolite + age + fasting + ethnicity + covariates","log(OR)",              "log(OR) back-calculated from OR (95% CI); sign flipped to represent current smoking",      "Supplementary Table S9 (NIHMS1962992-supplement-8.xlsx)",
-  
+
   # Chronological age
   "Age (Darst)",                   "Darst 2019",      "WRAP (Wisconsin)",                            "1,212",          "N/A",                   "Metabolon untargeted (plasma, fasting)",        "Chronological age",                               "Older vs younger adults (cross-sectional)",               "Older chronological age",                           "Linear mixed model: metabolite ~ age + sex + covariates + (1|subject)",                   "Beta",                 "beta / SE; FDR computed in-house (BH)",                                                     "Supplementary Table S1 (aging-11-101837-s003.xlsx)",
   "Age (Bunning)",                 "Bunning 2019",    "TwinsUK",                                     "~450 adults",    "N/A",                   "Metabolon untargeted (plasma)",                 "Adult chronological age (>=16 years)",            "Older vs younger adults >=16y (cross-sectional)",         "Older chronological age",                           "Linear mixed model: metabolite ~ age + sex + BMI + (1|pair_id), fit in-house",            "Beta",                 "beta / SE from in-house model; FDR computed in-house (BH)",                                 "Raw data (ACEL-19-e13073-s002.xlsx)",
   "Age (Sebastiani)",              "Sebastiani 2024", "LLFS (Long Life Family Study)",               "~4,000",         "N/A",                   "Metabolon untargeted (plasma)",                 "Chronological age",                               "Older vs younger adults (cross-sectional)",               "Older chronological age",                           "Linear mixed model, family-based design",                                                 "Beta + FDR-adj p",     "sign(beta) * qnorm(p_adj / 2); SE not provided",                                            "Supplementary Table S1 (NIHMS2038904-supplement-2.xlsx)",
   "Age (Li)",                      "Li 2026",         "UK Biobank + replication cohorts",            "~250,000",       "N/A",                   "Metabolon untargeted (plasma, fasting)",        "Chronological age",                               "Older vs younger adults (cross-sectional)",               "Older chronological age",                           "Linear regression: metabolite ~ age + covariates",                                        "Beta",                 "beta / SE",                                                                                 "Supplementary Table S16 (41591_2025_4105_MOESM3_ESM.xlsx)",
   "Age (Monti)",                   "Monti 2026",      "NECS (New England Centenarian Study)",        "213",            "N/A",                   "Metabolon untargeted (serum, LC/MS)",           "Chronological age",                               "Older vs younger adults (cross-sectional)",               "Older chronological age",                           "Linear regression: log2(metabolite) ~ age + sex + serum_storage + education + batch",     "Beta",                 "beta / SE",                                                                                 "Supplementary Material 7 (11357_2026_2174_MOESM7_ESM.xlsx)",
-  
+
   # Longevity
   "Longevity (Monti)",             "Monti 2026",      "NECS (New England Centenarian Study)",        "213",            "70 centenarians",       "Metabolon untargeted (serum, LC/MS)",           "Extreme longevity (centenarians vs controls)",    "Centenarians vs age-matched controls",                    "Metabolome resembles centenarians",                 "Linear regression: log2(metabolite) ~ EL_status + offspring_status + covariates",       "Beta",                 "beta / SE",                                                                                 "Supplementary Material 7 (11357_2026_2174_MOESM7_ESM.xlsx)",
   "Longevity (Wang)",              "Wang 2023",       "NHS/NHSII/HPFS (USA)",                        "5,297",          "3,067 reached age 85",  "Broad Institute LC-MS (plasma)",                "Longevity (reaching age 85)",                     "Survived to age 85 vs died before 85 (prospective)",      "Associated with reaching age 85",                   "Logistic regression: longevity ~ metabolite + age + BMI + smoking + PA + diet + covariates", "log(OR)",           "log(OR) back-calculated from OR (95% CI); no sign flip (positive = longevity-protective)",  "Supplementary Data 6 (41467_2023_41515_MOESM4_ESM.xlsx)",
-  
+
   # Exercise — Olsen
   "SIE 0h (Olsen)",                "Olsen 2026",      "Multi-cohort exercise intervention",          "~50",            "N/A",                   "IQ-X Orbitrap LC-MS (plasma)",                  "Sprint-interval exercise, pre vs 0h (untrained)", "Post-exercise vs pre-exercise (untrained, 0h)",           "Acute exercise response",                           "limma with duplicateCorrelation for repeated measures",                                "t-statistic",          "t-statistic extracted directly from limma output",                                          "Supplementary Table S2 (1-s2.0-S2666379126004052-mmc3.xlsx)",
   "MIE 0h (Olsen)",                "Olsen 2026",      "Multi-cohort exercise intervention",          "~50",            "N/A",                   "IQ-X Orbitrap LC-MS (plasma)",                  "Moderate-intensity exercise, pre vs 0h (untrained)", "Post-exercise vs pre-exercise (untrained, 0h)",        "Acute exercise response",                           "limma with duplicateCorrelation for repeated measures",                             "t-statistic",          "t-statistic extracted directly from limma output",                                          "Supplementary Table S2 (1-s2.0-S2666379126004052-mmc3.xlsx)",
@@ -371,13 +371,13 @@ write_formatted_sheet <- function(wb, sheet_name, df,
                                   title_text    = NULL,
                                   freeze_row    = 3,
                                   highlight_col = NULL) {
-  
+
   openxlsx::addWorksheet(
     wb, sheet_name,
     tabColour = "#4A6FA5",
     gridLines = FALSE
   )
-  
+
   if (!is.null(title_text)) {
     openxlsx::writeData(wb, sheet_name, title_text, startRow = 1, startCol = 1)
     openxlsx::addStyle(wb, sheet_name, style_title,
@@ -389,7 +389,7 @@ write_formatted_sheet <- function(wb, sheet_name, df,
   } else {
     data_start_row <- 2
   }
-  
+
   openxlsx::writeData(
     wb, sheet_name, df,
     startRow    = data_start_row,
@@ -399,7 +399,7 @@ write_formatted_sheet <- function(wb, sheet_name, df,
     borderStyle = "thin",
     borderColour = "#D5D8DC"
   )
-  
+
   n_rows <- nrow(df)
   for (i in seq_len(n_rows)) {
     sty <- if (i %% 2 == 0) style_even else style_odd
@@ -409,7 +409,7 @@ write_formatted_sheet <- function(wb, sheet_name, df,
       gridExpand = TRUE, stack = FALSE
     )
   }
-  
+
   if (!is.null(highlight_col)) {
     col_idx <- which(colnames(df) == highlight_col)
     if (length(col_idx) > 0) {
@@ -420,7 +420,7 @@ write_formatted_sheet <- function(wb, sheet_name, df,
       )
     }
   }
-  
+
   decimal_cols <- which(colnames(df) %in% c(
     "external_effect", "external_se", "external_t", "external_p", "external_fdr",
     "calerie_effect", "calerie_se", "calerie_t", "calerie_p", "calerie_fdr"
@@ -432,7 +432,7 @@ write_formatted_sheet <- function(wb, sheet_name, df,
       cols = decimal_cols, gridExpand = TRUE, stack = TRUE
     )
   }
-  
+
   integer_cols <- which(colnames(df) %in% c(
     "n_mets_in_signature", "n_overlap_calerie"
   ))
@@ -443,9 +443,9 @@ write_formatted_sheet <- function(wb, sheet_name, df,
       cols = integer_cols, gridExpand = TRUE, stack = TRUE
     )
   }
-  
+
   openxlsx::freezePane(wb, sheet_name, firstActiveRow = freeze_row + 1)
-  
+
   col_widths <- sapply(seq_len(ncol(df)), function(i) {
     col_data <- df[[i]]
     col_name_width <- nchar(colnames(df)[i])
@@ -514,7 +514,7 @@ stopifnot(!anyDuplicated(tab_names))
 
 # Titles use the paper's signature labels
 comparison_titles <- sprintf(
-  "Supplementary Table 3%s. CALERIE CR vs %s \u2014 metabolite-level comparison.",
+  "Supplementary Table 4%s. CALERIE CR vs %s \u2014 metabolite-level comparison.",
   letters[seq_along(sig_to_sheet)],
   names(sig_to_sheet)
 )

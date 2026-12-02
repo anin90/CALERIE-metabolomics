@@ -38,7 +38,7 @@ list2env(st2_export, envir = .GlobalEnv)
 # Define metabolites + subgroups
 # --------------------------------
 forest_metabolites <- list(
-  
+
   list(
     category = "Negative energy balance",
     analytes = c(
@@ -53,7 +53,7 @@ forest_metabolites <- list(
       "metabolonic lactone sulfate"
     )
   ),
-  
+
   list(
     category = "Gut \nmicrobiome",
     analytes = c(
@@ -63,19 +63,23 @@ forest_metabolites <- list(
       "deoxycholate"
     )
   ),
-  
+
   list(
     category = "Biology of aging",
     analytes = c(
+      # One-carbon
       "serine",
       "glycine",
       "betaine",
       "N-acetylglycine",
-      "sphingadienine",
-      "sphingosine",
-      "trigonelline (N'-methylnicotinate)",
+      # Lipokine
       "9,10-DiHOME",
-      "12,13-DiHOME"
+      "12,13-DiHOME",
+      # Trigonelline
+      "trigonelline (N'-methylnicotinate)",
+      # Sphingoid base
+      "sphingadienine",
+      "sphingosine"
     )
   )
 )
@@ -94,13 +98,13 @@ subgroup_map <- c(
   "1-carboxyethylleucine"              = "Carboxyethyl AA",
   "pro-hydroxy-pro"                    = "Adipose\nremodeling",
   "metabolonic lactone sulfate"        = "Adipose\nremodeling",
-  
+
   # Gut microbiome
   "2-acetamidophenol sulfate"          = "Microbial\nmetabolite",
   "2-aminophenol sulfate"              = "Microbial\nmetabolite",
   "3-hydroxypyridine sulfate"          = "Microbial\nmetabolite",
   "deoxycholate"                       = "Microbial\nmetabolite",
-  
+
   # Biology of aging
   "serine"                             = "One-carbon",
   "glycine"                            = "One-carbon",
