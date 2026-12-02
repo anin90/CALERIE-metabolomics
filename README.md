@@ -34,7 +34,9 @@ analysis framework, maintained separately and not redistributed here.
 
 ## Environment
 
-R and package versions are recorded in `sessionInfo.txt`.
+Analyses were run in R. To record the exact package versions used for a
+given run, write `sessionInfo()` to a file after `Code/99_run_all.R`
+completes.
 
 ## Manuscript outputs
 
@@ -42,7 +44,7 @@ R and package versions are recorded in `sessionInfo.txt`.
 |---|---|
 | `Figures/` | Main and supplementary figures as produced by `Code/05_export_results/` |
 | `SourceData/` | Numerical values underlying each figure panel |
-| `Tables/` | Supplementary Tables 2 and 3 |
+| `Tables/` | Supplementary Tables 3 and 4 |
 
 No participant-level data are included. All files are metabolite- or
 pathway-level summary statistics.
