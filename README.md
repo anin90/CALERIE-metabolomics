@@ -20,7 +20,7 @@ participant-level data are included anywhere in this repository.
 ## Running the pipeline
 
 Reproducing the analysis end to end needs four things that are not in
-this repository, in roughly this order of difficulty:
+this repository, in roughly this order of effort:
 
 1. **Participant-level CALERIE™ phase 2 data.** Available on application
    through the CALERIE™ Research Network data repository
@@ -32,17 +32,26 @@ this repository, in roughly this order of difficulty:
    expects it at
    `Code/functions/track-1.1.1-single-analyte-May0826/`.
 
-3. **Three published supplementary files**, downloaded from the papers
-   themselves and placed under `Literature/` alongside `Code/`:
+3. **Supplementary files from nine published studies**, downloaded from
+   the papers and placed under a `Literature/` directory that sits
+   *beside* the project, not inside it:
 
-   | Path | Source |
-   |---|---|
-   | `Literature/Darst_2019/aging-11-101837-s003.xlsx` | Darst et al. 2019, *Aging* |
-   | `Literature/Li_2026/41591_2025_4105_MOESM3_ESM.xlsx` | Li et al. 2026, *Nat Med* |
-   | `Literature/Morze_2022/T2D_Metabolites_Supplement_01_01_22.pdf` | Morze et al. 2022 |
+   | Directory | File(s) | Source |
+   |---|---|---|
+   | `Literature/Darst_2019/` | `aging-11-101837-s003.xlsx` | Darst et al. 2019, *Aging* **11**, 1262 |
+   | `Literature/Bunning_2019/` | `ACEL-19-e13073-s002.xlsx` (sheets TableS1–S3) | Bunning et al. 2020, *Aging Cell* **19**, e13073 |
+   | `Literature/Sekula_2015/` | `ASN.2014111099_ASN2014111099SupplementaryData2.xlsx` | Sekula et al. 2016, *JASN* **27**, 1175 |
+   | `Literature/Morze_2022/` | `T2D_Metabolites_Supplement_01_01_22.pdf` | Morze et al. 2022, *Diabetes Care* **45**, 1013 |
+   | `Literature/Wang_2023/` | `41467_2023_41515_MOESM4_ESM.xlsx` | Wang et al. 2023, *Nat Commun* **14**, 5744 |
+   | `Literature/Ghosh_2024/` | `41598_2024_59388_MOESM2_ESM.xlsx` | Ghosh et al. 2024, *Sci Rep* **14**, 8933 |
+   | `Literature/Sebastiani_2024/` | `NIHMS2038904-supplement-2.xlsx` | Sebastiani et al. 2024, *Cell Rep* **43**, 114913 |
+   | `Literature/Tessier_2024/` | `NIHMS1962992-supplement-1.xlsx`, `-4`, `-5`, `-6`, `-7`, `-8` | Tessier et al. 2024, *Med* **5**, 224 |
+   | `Literature/Li_2026/` | `41591_2025_4105_MOESM3_ESM.xlsx` | Li et al. 2026, *Nat Med* **32**, 660 |
 
-   The other external profiles are fetched or hard-coded in
-   `Code/03_external_prepare/` and need no manual download.
+   File names are those of the publishers' supplementary files as
+   downloaded; `Code/03_external_prepare/` expects them unrenamed.
+   Metabolite names in each are mapped to RefMet through the Metabolomics
+   Workbench API, which runs on first use and caches its result.
 
 4. **R and the packages** loaded by `Code/00_setup/01_packages.R` (via
    `pacman`, plus `limma`, `sva` and `ComplexHeatmap` from Bioconductor).
@@ -50,11 +59,12 @@ this repository, in roughly this order of difficulty:
 With those in place, arrange them as
 
 ```
-CALERIE/Project1/
-├── Code/          # this repository
-├── Data/          # participant-level data
-├── Literature/    # the three files above
-└── Output/        # written by the pipeline
+CALERIE/
+├── Literature/        # the nine studies above
+└── Project1/
+    ├── Code/          # this repository
+    ├── Data/          # participant-level data
+    └── Output/        # written by the pipeline
 ```
 
 and point the pipeline at that root:
