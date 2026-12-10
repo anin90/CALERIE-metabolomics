@@ -3,10 +3,10 @@
 Analysis code for the metabolome-wide analysis of caloric restriction in the
 CALERIE™ phase 2 randomized controlled trial.
 
-## Just the numbers
+## Source data, tables, and figures
 
-Nothing needs to be installed or requested to read the results. Every
-value behind every panel is in this repository:
+Everything behind the published results, as reported in Sridharan A
+et al. (2027). Reading it needs nothing installed and no data request:
 
 | Directory | Contents |
 |---|---|
