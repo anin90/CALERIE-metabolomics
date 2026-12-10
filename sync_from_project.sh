@@ -20,13 +20,16 @@
 
 set -euo pipefail
 
-PROJECT="${CALERIE_PROJECT:-$HOME/Library/CloudStorage/OneDrive2-ColumbiaUniversityIrvingMedicalCenter/GCC - Anirudh_Sridharan/Projects/CALERIE/Project1}"
+# The project path is not hard-coded here: this file is public, and a
+# personal folder tree does not belong in it. Set CALERIE_PROJECT once,
+# e.g. in ~/.zshrc:
+#   export CALERIE_PROJECT="$HOME/.../Projects/CALERIE/Project1"
+PROJECT="${CALERIE_PROJECT:-}"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-if [ ! -d "$PROJECT" ]; then
-  echo "Project folder not found:" >&2
-  echo "  $PROJECT" >&2
-  echo "Set CALERIE_PROJECT to its path and run again." >&2
+if [ -z "$PROJECT" ] || [ ! -d "$PROJECT" ]; then
+  echo "Project folder not set or not found." >&2
+  echo "Set CALERIE_PROJECT to the CALERIE Project1 path and run again." >&2
   exit 1
 fi
 
@@ -63,7 +66,7 @@ echo "synced Code/"
 # The project version sources everything, including scripts this
 # repository deliberately omits; left as-is, a clean clone would fail on
 # the first missing file. Comment those lines out rather than hand-edit.
-python3 - "$REPO/Code/99_run_all.R" <<'PYEOF'
+python3 - "$REPO/Code/99_run_all.R" <<'PYEOF_RUNALL'
 import io, sys
 
 EXCLUDE = ["_lipidome.R", "_nmr.R", "xx_",
@@ -98,7 +101,59 @@ if marker in text and "not reported in this manuscript" not in text:
 
 io.open(path, "w", encoding="utf-8").write(text)
 print(f"  commented out {n} source() lines not included in this repository")
-PYEOF
+PYEOF_RUNALL
+
+# The project's scripts resolve their Code directory from an absolute path
+# on one machine. That path is personal and it stops a fresh clone of this
+# repository from running at all, so it is rewritten here on every sync
+# rather than hand-edited and lost at the next one.
+python3 - "$REPO/Code" <<'PYEOF_PATHS'
+import re, sys, pathlib
+
+NEW_BLOCK = """# Resolve the Code directory from wherever this is run, so a fresh clone
+# of this repository works with no editing. Set CALERIE_CODE to override.
+possible_code_dirs <- c(
+  Sys.getenv("CALERIE_CODE"),
+  file.path(getwd(), "Code"),
+  getwd(),
+  dirname(getwd()),
+  dirname(dirname(getwd()))
+)
+possible_code_dirs <- possible_code_dirs[nzchar(possible_code_dirs)]
+code_dir <- possible_code_dirs[
+  file.exists(file.path(possible_code_dirs, "00_setup", "00_paths.R"))][1]
+if (is.na(code_dir)) {
+  stop("Could not find the Code directory. Run from the repository root, ",
+       "or set CALERIE_CODE to its path.")
+}"""
+
+HEAD = (r'possible_code_dirs <- c\(.*?\n\)\s*\n+'
+        r'code_dir <- possible_code_dirs\[file\.exists\(possible_code_dirs\)\]\[1\]\s*\n')
+PATTERNS = [re.compile(HEAD + r'if \(is\.na\(code_dir\)\) \{.*?\n\}', re.S),
+            re.compile(HEAD + r'if \(is\.na\(code_dir\)\) stop\([^\n]*\)', re.S)]
+
+root, n, stale = pathlib.Path(sys.argv[1]), 0, 0
+for f in sorted(root.rglob("*.R")):
+    t = f.read_text(encoding="utf-8"); orig = t
+    for pat in PATTERNS:
+        t, k = pat.subn(NEW_BLOCK, t); n += k
+    lines = [l for l in t.split("\n")
+             if not (l.lstrip().startswith("#") and "/Users/" in l)]
+    stale += t.count("\n") + 1 - len(lines)
+    t = "\n".join(lines)
+    if t != orig:
+        f.write_text(t, encoding="utf-8")
+
+p = root / "00_setup" / "00_paths.R"
+t = p.read_text(encoding="utf-8")
+t2 = re.sub(r'^project_root <- ".*?"$',
+            'project_root <- Sys.getenv("CALERIE_PROJECT",\n'
+            '                           unset = "/path/to/CALERIE/Project1")',
+            t, count=1, flags=re.M)
+if t2 != t:
+    p.write_text(t2, encoding="utf-8")
+print(f"  made {n} path block(s) portable, dropped {stale} stale path comment(s)")
+PYEOF_PATHS
 
 # ---- manuscript outputs ----------------------------------------------
 # Named explicitly rather than globbed: the project also writes review

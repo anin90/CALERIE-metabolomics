@@ -2,8 +2,8 @@
 # Project paths — absolute
 ################################################
 
-# project_root <- "/Users/as8146/Library/CloudStorage/OneDrive-ColumbiaUniversityIrvingMedicalCenter(2)/GCC - Anirudh_Sridharan/Projects/CALERIE/Project1"
-project_root <- "/Users/as8146/Library/CloudStorage/OneDrive2-ColumbiaUniversityIrvingMedicalCenter/GCC - Anirudh_Sridharan/Projects/CALERIE/Project1"
+project_root <- Sys.getenv("CALERIE_PROJECT",
+                           unset = "/path/to/CALERIE/Project1")
 
 code_dir   <- file.path(project_root, "Code")
 data_dir   <- file.path(project_root, "Data")

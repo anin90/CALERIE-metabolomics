@@ -28,13 +28,21 @@ start_time <- proc.time()
 # Setup
 #################################
 
+# Resolve the Code directory from wherever this is run, so a fresh clone
+# of this repository works with no editing. Set CALERIE_CODE to override.
 possible_code_dirs <- c(
-  "/Users/as8146/Library/CloudStorage/OneDrive2-ColumbiaUniversityIrvingMedicalCenter/GCC - Anirudh_Sridharan/Projects/CALERIE/Project1/Code"
+  Sys.getenv("CALERIE_CODE"),
+  file.path(getwd(), "Code"),
+  getwd(),
+  dirname(getwd()),
+  dirname(dirname(getwd()))
 )
-
-code_dir <- possible_code_dirs[file.exists(possible_code_dirs)][1]
+possible_code_dirs <- possible_code_dirs[nzchar(possible_code_dirs)]
+code_dir <- possible_code_dirs[
+  file.exists(file.path(possible_code_dirs, "00_setup", "00_paths.R"))][1]
 if (is.na(code_dir)) {
-  stop("Could not find CALERIE Project1/Code directory on this computer.")
+  stop("Could not find the Code directory. Run from the repository root, ",
+       "or set CALERIE_CODE to its path.")
 }
 setwd(code_dir)
 message("Working directory set to: ", getwd())
