@@ -282,7 +282,7 @@ p <- ggplot(sample_imp_all,
   )
 
 # save
-ggsave("../Output/Figures/00_CALERIE_QC/00_imputation_before_after_filtering.png", p, width = 5.5, height = 3, dpi = 300)
+safe_ggsave("../Output/Figures/00_CALERIE_QC/00_imputation_before_after_filtering.png", p, width = 5.5, height = 3, dpi = 300)
 
 # How many metabolites removed
 n_total <- nrow(myDataOri.mat)
@@ -576,7 +576,7 @@ p <- ggplot(df_all, aes(x = Abundance, fill = Step)) +
   theme_classic() +
   labs(title = "Raw vs Log2 Distribution", x = "Abundance", y = "Density") +
   facet_wrap(~ Step, scales = "free")
-ggsave("../Output/Figures/00_CALERIE_QC/01_RawVsLog2dist.png", p, width = 5, height = 3, dpi = 300)
+safe_ggsave("../Output/Figures/00_CALERIE_QC/01_RawVsLog2dist.png", p, width = 5, height = 3, dpi = 300)
 
 
 # --------------------------------
@@ -610,7 +610,7 @@ p <- ggplot(data.frame(variance = var_per_met),
   labs(title = "Variance per Metabolite (on Log2 matrix)",
        x = "Variance",
        y = "Count")
-ggsave("../Output/Figures/00_CALERIE_QC/02_Variance_Distribution.png", p, width = 4, height = 3, dpi = 300)
+safe_ggsave("../Output/Figures/00_CALERIE_QC/02_Variance_Distribution.png", p, width = 4, height = 3, dpi = 300)
 
 
 # --------------------------------
@@ -637,7 +637,7 @@ p <- ggplot(feature_df, aes(x = Feature_Type, y = Count, fill = Feature_Type)) +
   labs(title = "Feature Type Distribution",
        x = "",
        y = "Number of Metabolites")
-ggsave("../Output/Figures/00_CALERIE_QC/03_Feature_Type_Counts.png", p, width = 5, height = 4, dpi = 300)
+safe_ggsave("../Output/Figures/00_CALERIE_QC/03_Feature_Type_Counts.png", p, width = 5, height = 4, dpi = 300)
 
 
 # --------------------------------
@@ -664,7 +664,7 @@ p <- ggplot(metanno, aes(x = feature_type, y = variance, fill = feature_type)) +
   labs(title = "Variance by Feature Type",
        x = "",
        y = "Variance (log2)")
-ggsave("../Output/Figures/00_CALERIE_QC/04_Variance_by_FeatureType.png", p, width = 5, height = 4, dpi = 300)
+safe_ggsave("../Output/Figures/00_CALERIE_QC/04_Variance_by_FeatureType.png", p, width = 5, height = 4, dpi = 300)
 
 # --------------------------------
 # Variance by metabolon_super_pathway
@@ -696,7 +696,7 @@ p <- metanno %>%
   labs(title = "Variance by Metabolon Super Pathway",
        x = "",
        y = "Variance (log2)")
-ggsave("../Output/Figures/00_CALERIE_QC/05_Variance_by_Metabolon_SuperPathway.png", p, width = 6, height = 5, dpi = 300)
+safe_ggsave("../Output/Figures/00_CALERIE_QC/05_Variance_by_Metabolon_SuperPathway.png", p, width = 6, height = 5, dpi = 300)
 
 # --------------------------------
 # Variance by metabolon_sub_pathway
@@ -730,7 +730,7 @@ p <- metanno %>%
        x = "",
        y = "Variance (log2)")
 
-ggsave("../Output/Figures/00_CALERIE_QC/06_Variance_by_Metabolon_SubPathway_Top30.png", p, width = 6.5, height = 6, dpi = 300)
+safe_ggsave("../Output/Figures/00_CALERIE_QC/06_Variance_by_Metabolon_SubPathway_Top30.png", p, width = 6.5, height = 6, dpi = 300)
 
 
 # --------------------------------
@@ -763,7 +763,7 @@ p <- refmet_data %>%
        x = "",
        y = "Variance (log2)")
 
-ggsave("../Output/Figures/00_CALERIE_QC/07_Variance_by_RefMet_SuperClass.png", p, width = 6, height = 5, dpi = 300)
+safe_ggsave("../Output/Figures/00_CALERIE_QC/07_Variance_by_RefMet_SuperClass.png", p, width = 6, height = 5, dpi = 300)
 
 # --------------------------------
 # Variance by refmet_main_class
@@ -795,7 +795,7 @@ p <- refmet_data %>%
        x = "",
        y = "Variance (log2)")
 
-ggsave("../Output/Figures/00_CALERIE_QC/08_Variance_by_RefMet_MainClass.png", p, width = 6, height = 9, dpi = 300)
+safe_ggsave("../Output/Figures/00_CALERIE_QC/08_Variance_by_RefMet_MainClass.png", p, width = 6, height = 9, dpi = 300)
 
 # --------------------------------
 # Count of Metabolon and Refmet classes
@@ -853,7 +853,7 @@ p <- ggplot(coverage_df,
   labs(title = "Biochemical Annotation Coverage",
        x = "",
        y = "Number of Unique Categories")
-ggsave("../Output/Figures/00_CALERIE_QC/09_Annotation_Coverage.png", p, width = 4, height = 5, dpi = 300)
+safe_ggsave("../Output/Figures/00_CALERIE_QC/09_Annotation_Coverage.png", p, width = 4, height = 5, dpi = 300)
 
 # --------------------------------
 # Age distribution by visit
@@ -866,7 +866,7 @@ p <- ggplot(pheno, aes(x = age, fill = FU_label)) +
        x = "Age",
        y = "Density")
 
-ggsave("../Output/Figures/00_CALERIE_QC/10_Age_Density_by_Visit.png",
+safe_ggsave("../Output/Figures/00_CALERIE_QC/10_Age_Density_by_Visit.png",
        p, width = 6, height = 4, dpi = 300)
 
 # --------------------------------
@@ -880,7 +880,7 @@ p <- ggplot(pheno, aes(x = bmi, fill = FU_label)) +
        x = "BMI",
        y = "Density")
 
-ggsave("../Output/Figures/00_CALERIE_QC/11_BMI_Density_by_Visit.png",
+safe_ggsave("../Output/Figures/00_CALERIE_QC/11_BMI_Density_by_Visit.png",
        p, width = 6, height = 4, dpi = 300)
 
 # --------------------------------
@@ -894,7 +894,7 @@ p <- ggplot(pheno, aes(x = FU_label, y = bmi, group = SUBJECT_ID, color = TREATM
   theme_classic() +
   labs(title = "BMI Trajectories by CR Arm", x = "Visit", y = "BMI")
 
-ggsave("../Output/Figures/00_CALERIE_QC/12a_BMI_Trajectories_by_CR.png",
+safe_ggsave("../Output/Figures/00_CALERIE_QC/12a_BMI_Trajectories_by_CR.png",
        p, width = 7, height = 5, dpi = 300)
 
 
@@ -930,7 +930,7 @@ p <- ggplot(bmi_summary,
        x = "Visit",
        y = "BMI")
 
-ggsave("../Output/Figures/00_CALERIE_QC/12b_BMI_Trajectory_MeanCI_by_CR.png",
+safe_ggsave("../Output/Figures/00_CALERIE_QC/12b_BMI_Trajectory_MeanCI_by_CR.png",
        p, width = 7, height = 5, dpi = 300)
 
 
@@ -1032,7 +1032,7 @@ p_flow <- ggplot(df_compare, aes(x = Stage, y = n, fill = GROUP)) +
     legend.position = "bottom",
     panel.grid      = element_blank()
   )
-ggsave("../Output/Figures/00_CALERIE_QC/13a_pctcr_sample_filtering.png", p_flow, width = 8, height = 4, dpi = 300)
+safe_ggsave("../Output/Figures/00_CALERIE_QC/13a_pctcr_sample_filtering.png", p_flow, width = 8, height = 4, dpi = 300)
 
 
 # --------------------------------
@@ -1102,7 +1102,7 @@ p <- ggplot(df_plot,
     legend.position = "bottom",
     panel.grid      = element_blank()
   )
-ggsave("../Output/Figures/00_CALERIE_QC/13b_pctcr_actual_vs_predicted_CR.png", p, width = 7, height = 5, dpi = 300)
+safe_ggsave("../Output/Figures/00_CALERIE_QC/13b_pctcr_actual_vs_predicted_CR.png", p, width = 7, height = 5, dpi = 300)
 
 
 
@@ -1155,7 +1155,8 @@ df_long <- df_long %>%
 # -----------------------------
 out_file <- "../Output/Figures/00_CALERIE_QC/14_spaghetti_all_mets.pdf"
 dir.create(dirname(out_file), recursive = TRUE, showWarnings = FALSE)
-pdf(out_file, width = 8, height = 6)
+
+safe_pdf(out_file, width = 8, height = 6)
 
 # -----------------------------
 # Loop over metabolites
@@ -1186,7 +1187,7 @@ for (met in met_list) {
   print(p)
 }
 
-dev.off()
+safe_dev_off()
 
 
 ################################################
@@ -1270,7 +1271,7 @@ p_pca_scatter <- ggplot2::ggplot(
     legend.position = "right"
   )
 
-ggplot2::ggsave(
+safe_ggsave(
   "../Output/Figures/00_CALERIE_QC/15a_PCA_scatter_arm_timepoint.png",
   p_pca_scatter, width = 7, height = 5, dpi = 300
 )
@@ -1323,7 +1324,7 @@ p_pca_traj <- ggplot2::ggplot(
     plot.title = ggplot2::element_text(face = "bold")
   )
 
-ggplot2::ggsave(
+safe_ggsave(
   "../Output/Figures/00_CALERIE_QC/15b_PCA_PC1_trajectory_by_arm.png",
   p_pca_traj, width = 5, height = 4, dpi = 300
 )
@@ -1358,7 +1359,7 @@ p_scree <- ggplot2::ggplot(
     plot.title  = ggplot2::element_text(face = "bold")
   )
 
-ggplot2::ggsave(
+safe_ggsave(
   "../Output/Figures/00_CALERIE_QC/15c_PCA_scree.png",
   p_scree, width = 7, height = 4, dpi = 300
 )

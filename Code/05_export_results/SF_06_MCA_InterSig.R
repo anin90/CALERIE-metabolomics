@@ -183,11 +183,11 @@ message("Panels shown: ", dplyr::n_distinct(intersig_plot_main$sig2),
 
 p_intersig_main <- make_intersig_plot(intersig_plot_main, n_row = 2)
 
-ggplot2::ggsave(
+safe_ggsave(
   file.path(supp_dir, "SF_6_MCA_age_vs_other.png"),
   p_intersig_main, width = 6.5, height = 2.3, dpi = 300
 )
-# ggplot2::ggsave(
+# safe_ggsave(
 #   file.path(fig_dir, "InterSig_Age_vs_bmi_t2d_sl.png"),
 #   p_intersig_main, width = 6.5, height = 2.3, dpi = 300
 # )

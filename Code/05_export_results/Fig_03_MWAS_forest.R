@@ -276,7 +276,7 @@ p_forest <- ggplot2::ggplot(
   )
 
 # # PDF
-# ggplot2::ggsave(
+# safe_ggsave(
 #   "../Output/Manuscript/01_figs/Fig_MWAS_Forest.pdf",
 #   p_forest,
 #   width  = 5.5,
@@ -285,7 +285,7 @@ p_forest <- ggplot2::ggplot(
 # )
 
 # PNG
-ggplot2::ggsave(
+safe_ggsave(
   "../Output/Manuscript/01_figs/Fig_3_MWAS_select22.png",
   p_forest,
   width  = 5.5,

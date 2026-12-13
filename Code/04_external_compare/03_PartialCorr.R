@@ -349,11 +349,11 @@ p_three <- ggplot2::ggplot(
     legend.key.size    = ggplot2::unit(0.35, "cm")
   )
 
-ggplot2::ggsave(
+safe_ggsave(
   "../Output/Figures/02_external_signatures/00_summary/ED_PartialCor_three_estimates.pdf",
   p_three, width = 8, height = 12, device = 'pdf'
 )
-# ggplot2::ggsave(
+# safe_ggsave(
 #   "../Output/Figures/02_external_signatures/00_summary/ED_PartialCor_three_estimates.png",
 #   p_three, width = 9.5, height = 6, dpi = 300, type = "cairo"
 # )
@@ -436,11 +436,11 @@ p_delta <- ggplot2::ggplot(delta_df) +
     legend.position    = "bottom"
   )
 
-ggplot2::ggsave(
+safe_ggsave(
   "../Output/Figures/02_external_signatures/00_summary/ED_PartialCor_delta.pdf",
   p_delta, width = 8, height = 4, device = "pdf"
 )
-ggplot2::ggsave(
+safe_ggsave(
   "../Output/Figures/02_external_signatures/00_summary/ED_PartialCor_delta.png",
   p_delta, width = 8, height = 4, dpi = 300
 )

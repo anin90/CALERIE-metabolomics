@@ -697,10 +697,10 @@ domain_lookup <- c(
   "Sedentary lifestyle (Tessier)" = "Lifestyle",
   "Smoking (Li)"                  = "Lifestyle",
   "Smoking (Tessier)"             = "Lifestyle",
-  "Age (Darst)"                   = "Chronological age",
-  "Age (Bunning)"                 = "Chronological age",
-  "Age (Sebastiani)"              = "Chronological age",
-  "Age (Li)"                      = "Chronological age",
+  "Age (Darst)"                   = "Aging",
+  "Age (Bunning)"                 = "Aging",
+  "Age (Sebastiani)"              = "Aging",
+  "Age (Li)"                      = "Aging",
   "Survival (Wang)"               = "Survival"
 )
 
@@ -708,7 +708,7 @@ domain_cols <- c(
   "Obesity risk"         = "#2B2B2B",
   "Cardiometabolic risk" = "#A50026",
   "Lifestyle"            = "#B8860B",
-  "Chronological age"    = "#2D6A4F",
+  "Aging"                = "#2D6A4F",
   "Survival"             = "#1A6B8A"
 )
 
@@ -1198,7 +1198,7 @@ page_k_sweep <- core_sensitivity %>%
 
 # ---- write the PDF -------------------------------------------
 pdf_path <- file.path(out_fig, "SF_5_overlap_bias.pdf")
-grDevices::pdf(pdf_path, width = 8, height = 5, onefile = TRUE)
+safe_pdf(pdf_path, width = 8, height = 5, onefile = TRUE)
 print(page_overlap)        #  1  Supp Fig. 4 as submitted
 print(page_abst)           #  2  Supp Fig. 5a as submitted
 print(page_mirror)         #  3  Supp Fig. 5b as submitted
@@ -1214,7 +1214,7 @@ print(page_rho_scatter)    # 11  same, one frame
 print(page_k_sweep)        # 12  sweep over k
 # print(page_size)      #    |rho| vs overlap size - not shown
 # if (!is.null(page_prefilter)) print(page_prefilter)   # not shown
-grDevices::dev.off()
+safe_dev_off()
 message("Wrote ", pdf_path)
 
 
@@ -1225,12 +1225,12 @@ message("Wrote ", pdf_path)
 # page because it carries both panels.
 # ============================================================
 
-ggplot2::ggsave(
+safe_ggsave(
   file.path(supp_dir, "SF_4_met_overlap.png"),
   page_overlap, width = 5, height = 4, dpi = 300
 )
 
-ggplot2::ggsave(
+safe_ggsave(
   file.path(supp_dir, "SF_5_abs_tstat_diff.png"),
   fig5, width = 7, height = 7, dpi = 300
 )

@@ -352,6 +352,15 @@ style_even <- openxlsx::createStyle(
   borderColour = "#D5D8DC", borderStyle = "thin"
 )
 
+# P and q span 1e-11 to 1. At "0.0000" the smallest ten of the 45 values
+# all display as 0.0000, so the figures the Results text cites could not be
+# found in this table. Scientific notation keeps them legible.
+style_sci <- openxlsx::createStyle(
+  fontSize = 9, fontName = "Arial",
+  halign = "CENTER", valign = "top",
+  numFmt = "0.00E+00", wrapText = FALSE
+)
+
 style_numeric <- openxlsx::createStyle(
   fontSize = 9, fontName = "Arial",
   halign = "CENTER", valign = "top",
@@ -430,8 +439,9 @@ write_formatted_sheet <- function(wb, sheet_name, df,
   }
 
   decimal_cols <- which(colnames(df) %in% c(
-    "external_effect", "external_se", "external_t", "external_p", "external_fdr",
-    "calerie_effect", "calerie_se", "calerie_t", "calerie_p", "calerie_fdr"
+    "Spearman rho",
+    "external_effect", "external_se", "external_t",
+    "calerie_effect", "calerie_se", "calerie_t"
   ))
   if (length(decimal_cols) > 0) {
     openxlsx::addStyle(
@@ -441,7 +451,22 @@ write_formatted_sheet <- function(wb, sheet_name, df,
     )
   }
 
+  sci_cols <- which(colnames(df) %in% c(
+    "P", "BH-adjusted P (q)",
+    "external_p", "external_fdr", "calerie_p", "calerie_fdr"
+  ))
+  if (length(sci_cols) > 0) {
+    openxlsx::addStyle(
+      wb, sheet_name, style_sci,
+      rows = (data_start_row + 1):(data_start_row + n_rows),
+      cols = sci_cols, gridExpand = TRUE, stack = TRUE
+    )
+  }
+
   integer_cols <- which(colnames(df) %in% c(
+    "Metabolites in common", "Metabolites opposite in direction",
+    "Significant in external profile", "Significant in CALERIE",
+    "Significant in both",
     "n_mets_in_signature", "n_overlap_calerie"
   ))
   if (length(integer_cols) > 0) {
@@ -476,66 +501,60 @@ write_formatted_sheet <- function(wb, sheet_name, df,
 wb <- openxlsx::createWorkbook()
 openxlsx::modifyBaseFont(wb, fontSize = 10, fontName = "Arial")
 
-# # Sheet 1 — external datasets overview
-# write_formatted_sheet(
-#   wb,
-#   sheet_name    = "1_External_datasets",
-#   df            = sheet_data[["1_External_datasets"]],
-#   title_text    = "Supplementary Table 3a. External MWAS datasets used for comparison with CALERIE CR metabolome-wide association results.",
-#   highlight_col = "signature_label"
-# )
-
 # --------------------------------
-# Signatures reported in the paper (15), in Fig. 4 panel order
-# Names are the paper's signature labels; values are sheet_data keys.
+# One sheet: the correlations themselves
+#
+# This table used to carry one sheet per profile of metabolite-level
+# inputs: ~500 rows x 17 columns x 15 sheets, and nowhere in it the
+# correlation that Fig. 4 actually reports. The figure's result is 45
+# numbers, so that is what the table holds.
+#
+# Read from the figure's own source data rather than recomputed here, so
+# the table and the figure cannot drift apart. The per-metabolite inputs
+# remain available in `sheet_data` above if a reviewer asks for them.
 # --------------------------------
+ST_NUMBER <- 3   # manuscript numbering; also names the output file
 
-sig_to_sheet <- c(
-  "BMI (Li)"                      = "8_Li_BMI_vs_CALERIE",
-  "BMI (Tessier)"                 = "9_Tessier_BMI_vs_CALERIE",
-  "GFR (Ghosh)"                   = "6_Ghosh_GFR_vs_CALERIE",
-  "GFR (Sekula)"                  = "7_Sekula_GFR_vs_CALERIE",
-  "T2D (Li)"                      = "4_Li_T2D_vs_CALERIE",
-  "T2D (Morze)"                   = "5_Morze_T2D_vs_CALERIE",
-  "Sedentary lifestyle (Li)"      = "10_Li_PA_vs_CALERIE",
-  "Sedentary lifestyle (Tessier)" = "11_Tessier_PA_vs_CALERIE",
-  "Smoking (Li)"                  = "14_Li_Smoking_vs_CALERIE",
-  "Smoking (Tessier)"             = "15_Tessier_Smoking_vs_CALERIE",
-  "Age (Darst)"                   = "24_Darst_vs_CALERIE",
-  "Age (Bunning)"                 = "25_Bunning_vs_CALERIE",
-  "Age (Sebastiani)"              = "26_Sebastiani_vs_CALERIE",
-  "Age (Li)"                      = "27_Li_Age_vs_CALERIE",
-  "Survival (Wang)"               = "30_Wang_Longevity_vs_CALERIE"
-)
-
-stopifnot(length(sig_to_sheet) == 15)
-stopifnot(all(sig_to_sheet %in% names(sheet_data)))
-
-# Excel tab names: <=31 chars, no special characters
-tab_names <- sprintf(
-  "%02d_%s",
-  seq_along(sig_to_sheet),
-  gsub("_+$", "", gsub("[^A-Za-z0-9]+", "_", names(sig_to_sheet)))
-)
-tab_names <- substr(tab_names, 1, 31)
-stopifnot(!anyDuplicated(tab_names))
-
-# Titles use the paper's signature labels
-comparison_titles <- sprintf(
-  "Supplementary Table 4%s. CALERIE CR vs %s \u2014 metabolite-level comparison.",
-  letters[seq_along(sig_to_sheet)],
-  names(sig_to_sheet)
-)
-
-for (i in seq_along(sig_to_sheet)) {
-  write_formatted_sheet(
-    wb,
-    sheet_name    = tab_names[i],
-    df            = sheet_data[[ sig_to_sheet[[i]] ]],
-    title_text    = comparison_titles[i],
-    highlight_col = "refmet_standardized_name"
-  )
+mca_source_file <-
+  "../Output/Manuscript/03_supplementary/SourceData_Fig_4_MCA.csv"
+if (!file.exists(mca_source_file)) {
+  stop("Run Fig_04_MCA.R first; it writes ", mca_source_file)
 }
+
+# Eight columns: what Fig. 4 reports and what the text cites. The source
+# CSV also carries per-profile counts of metabolites moving oppositely and
+# of metabolites significant in each dataset; neither the figure nor the
+# manuscript uses them, so they stay in the source data and out of the
+# table rather than being columns no reader has a use for.
+mca_results <- utils::read.csv(mca_source_file, check.names = FALSE) %>%
+  dplyr::transmute(
+    `Profile`               = study_label,
+    `Domain`                = domain,
+    `Positive t indicates`  = outcome,
+    `CALERIE follow-up`     = fu_plot,
+    `Metabolites in common` = n_overlap,
+    `Spearman rho`          = spearman_rho_t,
+    `P`                     = spearman_p_t,
+    `BH-adjusted P (q)`     = q_t
+  )
+
+# 15 profiles x 3 follow-ups. A different number means the figure and this
+# table were built from different sets of profiles.
+stopifnot(nrow(mca_results) == 45)
+message("Supplementary Table ", ST_NUMBER, ": ", nrow(mca_results),
+        " correlations (", dplyr::n_distinct(mca_results$Profile),
+        " profiles x ", dplyr::n_distinct(mca_results$`CALERIE follow-up`),
+        " follow-ups)")
+
+write_formatted_sheet(
+  wb,
+  sheet_name    = "MCA_results",
+  df            = mca_results,
+  title_text    = sprintf(
+    "Supplementary Table %d. Metabolomic concordance analysis (MCA) results.",
+    ST_NUMBER),
+  highlight_col = "Profile"
+)
 
 # --------------------------------
 # Save
@@ -548,7 +567,9 @@ dir.create(
 
 openxlsx::saveWorkbook(
   wb,
-  file      = "../Output/Manuscript/03_supplementary/Supplementary_Table_ST4.xlsx",
+  file      = sprintf(
+    "../Output/Manuscript/03_supplementary/Supplementary_Table_ST%d.xlsx",
+    ST_NUMBER),
   overwrite = TRUE
 )
 

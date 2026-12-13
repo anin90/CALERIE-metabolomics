@@ -87,24 +87,27 @@ sheet_fast <- res_will %>%
       ),
     by = "ANALYTE_NAME"
   ) %>%
+  dplyr::arrange(fu_label, fast_fdr, dplyr::desc(abs(fast_t))) %>%
+  # Reader-facing headers. The "fast_" prefix is this pipeline's internal
+  # naming and means nothing to anyone opening the file; the names below
+  # match Supplementary Table 3 so the two tables read alike.
   dplyr::select(
-    refmet_standardized_name,
-    metabolite_name = ANALYTE_NAME,
-    fu_label,
-    fast_effect,
-    fast_se,
-    fast_t,
-    fast_p,
-    fast_fdr,
-    fast_fdr05,
-    fast_direction,
-    metabolon_super_pathway,
-    metabolon_sub_pathway,
-    refmet_super_class,
-    refmet_main_class,
-    refmet_sub_class
-  ) %>%
-  dplyr::arrange(fu_label, fast_fdr, dplyr::desc(abs(fast_t)))
+    `RefMet standardized name` = refmet_standardized_name,
+    `Metabolon chemical name`  = ANALYTE_NAME,
+    `CALERIE follow-up`        = fu_label,
+    `Effect size (log2)`       = fast_effect,
+    `Standard error`           = fast_se,
+    `t-statistic`              = fast_t,
+    `P`                        = fast_p,
+    `BH-adjusted P (q)`        = fast_fdr,
+    `Significant (q<0.05)`     = fast_fdr05,
+    `Direction`                = fast_direction,
+    `Metabolon super-pathway`  = metabolon_super_pathway,
+    `Metabolon sub-pathway`    = metabolon_sub_pathway,
+    `RefMet super-class`       = refmet_super_class,
+    `RefMet main-class`        = refmet_main_class,
+    `RefMet sub-class`         = refmet_sub_class
+  )
 
 # --------------------------------
 # Sheet 2: Vanilla LIMMA results
@@ -226,11 +229,14 @@ sheet_ivreg_vs_itt_summary <- ivreg_vs_itt %>%
   ) %>%
   dplyr::rename(followup = FU_label)
 
-message("Sheet 1 (FAST): ",    nrow(sheet_fast),    " rows")
-message("Sheet 2 (LIMMA): ",   nrow(sheet_limma),   " rows")
-message("Sheet 3 (Compare): ", nrow(sheet_compare), " rows")
-message("Sheet 4 (ivreg): ",         nrow(sheet_ivreg),        " rows")
-message("Sheet 5 (ivreg vs ITT summary): ", nrow(sheet_ivreg_vs_itt_summary), " rows")
+# Only the MWAS sheet is written. The LIMMA, concordance and ivreg objects
+# are still built above so a referee request can be answered by uncommenting
+# the write_formatted_sheet() calls further down.
+message("Supplementary Table 2 (MWAS): ", nrow(sheet_fast), " rows")
+message("  built but not written: LIMMA ", nrow(sheet_limma),
+        ", compare ", nrow(sheet_compare),
+        ", ivreg ", nrow(sheet_ivreg),
+        ", ivreg-vs-ITT ", nrow(sheet_ivreg_vs_itt_summary))
 
 
 ################################################
@@ -267,6 +273,15 @@ style_even <- openxlsx::createStyle(
   wrapText = TRUE,
   border = "TopBottomLeftRight",
   borderColour = "#D5D8DC", borderStyle = "thin"
+)
+
+# P and q span 1e-13 to 1. At "0.0000" forty-four P-values and eleven
+# q-values -- eleven of the 177 significant rows -- all display as 0.0000,
+# so the q-values the Results text cites could not be found in this table.
+style_sci <- openxlsx::createStyle(
+  fontSize = 9, fontName = "Arial",
+  halign = "CENTER", valign = "top",
+  numFmt = "0.00E+00", wrapText = FALSE
 )
 
 style_numeric <- openxlsx::createStyle(
@@ -341,11 +356,9 @@ write_formatted_sheet <- function(wb, sheet_name, df,
   }
 
   decimal_cols <- which(colnames(df) %in% c(
-    "fast_effect", "fast_se", "fast_t", "fast_p", "fast_fdr",
-    "limma_effect", "limma_t", "limma_p", "limma_fdr",
-    "ivreg_effect", "ivreg_se", "ivreg_t", "ivreg_p", "ivreg_fdr",
-    "itt_effect", "itt_t", "itt_fdr",
-    "spearman_rho", "spearman_p"
+    "Effect size (log2)", "Standard error", "t-statistic",
+    "limma_effect", "limma_t", "ivreg_effect", "ivreg_se", "ivreg_t",
+    "itt_effect", "itt_t", "spearman_rho"
   ))
 
   if (length(decimal_cols) > 0) {
@@ -353,6 +366,19 @@ write_formatted_sheet <- function(wb, sheet_name, df,
       wb, sheet_name, style_numeric,
       rows = (data_start_row + 1):(data_start_row + n_rows),
       cols = decimal_cols, gridExpand = TRUE, stack = TRUE
+    )
+  }
+
+  sci_cols <- which(colnames(df) %in% c(
+    "P", "BH-adjusted P (q)",
+    "limma_p", "limma_fdr", "ivreg_p", "ivreg_fdr", "itt_fdr", "spearman_p"
+  ))
+
+  if (length(sci_cols) > 0) {
+    openxlsx::addStyle(
+      wb, sheet_name, style_sci,
+      rows = (data_start_row + 1):(data_start_row + n_rows),
+      cols = sci_cols, gridExpand = TRUE, stack = TRUE
     )
   }
 
@@ -377,24 +403,35 @@ write_formatted_sheet <- function(wb, sheet_name, df,
 # Build workbook
 ################################################
 
+# Manuscript numbering. Supplementary Tables 1 and 2 were merged into
+# Table 1, so everything after it moved up by one. Set here rather than
+# written into the title and the file name separately, which is how the
+# two came to disagree.
+ST_NUMBER <- 2
+
 wb <- openxlsx::createWorkbook()
 openxlsx::modifyBaseFont(wb, fontSize = 10, fontName = "Arial")
 
 write_formatted_sheet(
   wb,
-  sheet_name    = "3a_MWAS",
+  sheet_name    = "MWAS",
   df            = sheet_fast,
-  title_text    = "Supplementary Table 3a. CALERIE metabolome-wide association study (MWAS) results: intention-to-treat CR effects on each of the 891 measured metabolites at 6M, 12M and 24M follow-up.",
-  highlight_col = "refmet_standardized_name"
+  title_text    = sprintf(
+    "Supplementary Table %d. Metabolome-wide association study (MWAS) results.",
+    ST_NUMBER),
+  highlight_col = "RefMet standardized name"
 )
 
-write_formatted_sheet(
-  wb,
-  sheet_name    = "3b_ivreg",
-  df            = sheet_ivreg,
-  title_text    = "Supplementary Table 3b. Instrumental variable regression results: CR effects expressed per 20% caloric restriction at 12M and 24M, with treatment assignment as the instrument.",
-  highlight_col = "refmet_standardized_name"
-)
+# The instrumental-variable analysis was removed from the manuscript and
+# supplement. The results object is still built above, so uncomment this
+# block to restore the sheet if a referee asks for the dose-response.
+# write_formatted_sheet(
+#   wb,
+#   sheet_name    = "3b_ivreg",
+#   df            = sheet_ivreg,
+#   title_text    = "Supplementary Table 3b. Instrumental variable regression results: CR effects expressed per 20% caloric restriction at 12M and 24M, with treatment assignment as the instrument.",
+#   highlight_col = "refmet_standardized_name"
+# )
 
 # write_formatted_sheet(
 #   wb,
@@ -433,7 +470,9 @@ dir.create(
 
 openxlsx::saveWorkbook(
   wb,
-  file      = "../Output/Manuscript/03_supplementary/Supplementary_Table_ST3.xlsx",
+  file      = sprintf(
+    "../Output/Manuscript/03_supplementary/Supplementary_Table_ST%d.xlsx",
+    ST_NUMBER),
   overwrite = TRUE
 )
 

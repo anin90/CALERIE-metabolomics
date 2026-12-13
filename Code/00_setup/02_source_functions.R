@@ -3,6 +3,7 @@
 ################################################
 
 # load functions
+source(file.path(code_dir, "functions", "safe_write.R"))
 source(file.path(code_dir, "functions", "fetch_refmet_api.R"))
 source(file.path(code_dir, "functions", "make_external_calerie_tstat_plot.R"))
 # source(file.path(code_dir, "functions", "add_metabolon_pathway_short.R"))

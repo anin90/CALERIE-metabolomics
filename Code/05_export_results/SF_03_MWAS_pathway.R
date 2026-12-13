@@ -285,7 +285,7 @@ plot_pathway_volcano <- function(dat, x_col, q_col, label_col,
     )
   
   if (!is.null(save_path)) {
-    ggplot2::ggsave(save_path, p, width = width, height = height, dpi = 300)
+    safe_ggsave(save_path, p, width = width, height = height, dpi = 300)
   }
   invisible(p)
 }
@@ -335,7 +335,7 @@ sf3 <- (p_rank_super / p_rank_sub / p_nes_super / p_nes_sub) +
   patchwork::plot_annotation(tag_levels = "a") &
   ggplot2::theme(legend.position = "bottom")
 
-ggplot2::ggsave(file.path(supp_dir, "SF_3_pathway.png"),
+safe_ggsave(file.path(supp_dir, "SF_3_pathway.png"),
                 sf3, width = 10, height = 9, dpi = 300)
 
 # --------------------------------

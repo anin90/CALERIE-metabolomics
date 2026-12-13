@@ -140,12 +140,14 @@ message("mca_df: ", dplyr::n_distinct(mca_df$study_label), " profiles x ",
 # ============================================================
 
 # ---- 2.1 Domain groups + colours ---------------------------
-# Domain names match the language used throughout the manuscript.
+# Domain names match Supplementary Table 1 section headings and the
+# manuscript text: the domain is "Aging"; "Chronological age" is the
+# outcome within it (see outcome_map below).
 domain_map <- c(
-  "Age (Darst)"                   = "Chronological age",
-  "Age (Bunning)"                 = "Chronological age",
-  "Age (Sebastiani)"              = "Chronological age",
-  "Age (Li)"                      = "Chronological age",
+  "Age (Darst)"                   = "Aging",
+  "Age (Bunning)"                 = "Aging",
+  "Age (Sebastiani)"              = "Aging",
+  "Age (Li)"                      = "Aging",
   "Survival (Wang)"               = "Survival",
   "T2D (Li)"                      = "Cardiometabolic risk",
   "T2D (Morze)"                   = "Cardiometabolic risk",
@@ -163,14 +165,14 @@ domain_cols <- c(
   "Obesity risk"         = "#2B2B2B",
   "Cardiometabolic risk" = "#A50026",
   "Lifestyle"            = "#B8860B",
-  "Chronological age"    = "#2D6A4F",
+  "Aging"                = "#2D6A4F",
   "Survival"             = "#1A6B8A"
 )
 
 meta_domain_cols <- c(
   "Cardiometabolic risk" = "#A50026",
   "Lifestyle"            = "#B8860B",
-  "Chronological age"    = "#2D6A4F"
+  "Aging"                = "#2D6A4F"
 )
 
 # ---- 2.2 Outcome labels (direction-explicit) ----------------
@@ -252,7 +254,7 @@ facet_label_map_meta <- c(
 )
 
 meta_domain_map <- c(
-  "Chronological age"        = "Chronological age",
+  "Chronological age"        = "Aging",
   "Incident type 2 diabetes" = "Cardiometabolic risk",
   "Lower eGFR"               = "Cardiometabolic risk",
   "Higher BMI"               = "Obesity risk",
@@ -490,11 +492,11 @@ p_bar_all <- patchwork::wrap_plots(
   ggplot2::theme(legend.position = "bottom")
 
 # ---- A9. Save ----------------------------------------------
-# ggplot2::ggsave(
+# safe_ggsave(
 #   "../Output/Manuscript/01_figs/Fig_MCA_individual.pdf",
 #   p_bar_all, width = 9, height = 5, device = "pdf"
 # )
-ggplot2::ggsave(
+safe_ggsave(
   "../Output/Manuscript/01_figs/Fig_4_MCA.png",
   p_bar_all, width = 9, height = 5, dpi = 300
 )
@@ -513,11 +515,11 @@ p_bar_survival_single <- p_bar_survival +
     plot.margin      = ggplot2::margin(4, 6, 4, 4)
   )
 
-# ggplot2::ggsave(
+# safe_ggsave(
 #   "../Output/Manuscript/01_figs/Fig_MCA_individual_survival.pdf",
 #   p_bar_survival_single, width = 1.5, height = 1.8, device = "pdf"
 # )
-# ggplot2::ggsave(
+# safe_ggsave(
 #   "../Output/Manuscript/01_figs/Fig_MCA_individual_survival.png",
 #   p_bar_survival_single, width = 1.5, height = 1.8, dpi = 300
 # )
@@ -535,10 +537,14 @@ source_data_indiv <- indiv_df %>%
     study_label, domain, outcome, fu_plot,
     n_overlap,
     spearman_rho_t, spearman_p_t, q_t,
+    # The count of metabolites moving opposite ways used to exist only
+    # inside the `count_str_t` plot label ("opposite=208/501"), where a
+    # reader had to parse it out of a string. It is a result, so it gets
+    # a column.
+    n_opposite_sign_t,
     n_external_q05 = n_external_fdr05,
     n_calerie_q05  = n_calerie_fdr05,
-    n_both_q05     = n_both_fdr05,
-    count_str_t
+    n_both_q05     = n_both_fdr05
   )
 
 stopifnot(!anyNA(source_data_indiv$domain), !anyNA(source_data_indiv$outcome))
@@ -711,7 +717,7 @@ if (nrow(meta_input_df) == 0) {
   # ---- B4. Save --------------------------------------------
   meta_w <- max(2.5, 2.0 * length(outcome_levels_meta))
 
-  ggplot2::ggsave(
+  safe_ggsave(
     "../Output/Manuscript/03_supplementary/00_tbd/SF_xx_MCA_meta.png",
     p_meta_all, width = meta_w, height = 1.5, dpi = 300
   )

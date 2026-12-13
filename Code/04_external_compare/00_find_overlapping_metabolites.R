@@ -231,7 +231,7 @@ grid::grid.text(
   gp = gpar(fontsize = 10)
 )
 
-dev.off()
+safe_dev_off()
 
 
 

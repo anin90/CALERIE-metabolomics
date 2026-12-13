@@ -288,7 +288,7 @@ make_external_calerie_tstat_plot <- function(
   
   if (!is.null(output_file)) {
     dir.create(dirname(output_file), recursive = TRUE, showWarnings = FALSE)
-    ggsave(
+    safe_ggsave(
       output_file,
       p,
       width = width,

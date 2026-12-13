@@ -237,15 +237,68 @@ met_test    <- rownames(omics)[1]
 df_test     <- df_ivreg
 df_test$delta_met <- as.numeric(omics[met_test, df_ivreg$SAMPLE_ID]) -
   as.numeric(omics[met_test, df_ivreg$BASELINE_SAMPLE])
-fit_test <- AER::ivreg(
-  delta_met ~ pctcr_scaled * factor(FU) + baseline_age_c38 + baseline_bmi +
-    bmistrat + deidsite + FEMALE + pc1 + pc2 + pc3 |
-    TREATMENT_GROUP * factor(FU) + baseline_age_c38 + baseline_bmi +
-    bmistrat + deidsite + FEMALE + pc1 + pc2 + pc3,
-  data = df_test
-)
+# INSTRUMENTS
+#
+# Following Waziry/Ryan 2023, the first stage instruments on randomized
+# assignment and on its interactions with the pretreatment
+# characteristics that predict how much restriction participants
+# actually achieved - not on assignment alone.
+#
+# Which characteristics those are was established empirically rather
+# than copied. Fitting achieved %CR among CR participants on a saturated
+# model of age x sex x baseline BMI x site returns sex, baseline BMI and
+# their interaction at both follow-ups, with no aliased coefficients:
+# higher baseline BMI predicts more restriction in women and less in
+# men. That is the same answer their trial gave. See
+# 05_export_results/SF_xx_MWAS_ivreg.R for the selection and its figure.
+#
+# Covariates are ours, unchanged, and enter both sides of the "|".
+IV_INSTRUMENTS <- paste(
+  "TREATMENT_GROUP * factor(FU)",
+  "TREATMENT_GROUP:FEMALE",
+  "TREATMENT_GROUP:baseline_bmi",
+  "TREATMENT_GROUP:FEMALE:baseline_bmi",
+  sep = " + ")
+
+# FEMALE:baseline_bmi is exogenous and belongs on BOTH sides of the "|".
+# Without it, R spans the three-way interaction across both treatment
+# levels and TREATMENT_GROUP0:FEMALE1:baseline_bmi lands in the excluded
+# set - the sex-by-BMI interaction among CONTROL participants, which is
+# not randomized and cannot be an instrument. Adding the main
+# interaction as a covariate absorbs it and leaves the five treatment
+# interactions that were intended.
+IV_COVARS <- paste("baseline_age_c38", "baseline_bmi * FEMALE", "bmistrat",
+                   "deidsite", "pc1", "pc2", "pc3", sep = " + ")
+
+iv_formula <- stats::as.formula(paste0(
+  "delta_met ~ pctcr_scaled * factor(FU) + ", IV_COVARS,
+  " | ", IV_INSTRUMENTS, " + ", IV_COVARS))
+
+fit_test <- AER::ivreg(iv_formula, data = df_test)
+
 message("Coefficient names: ", paste(rownames(summary(fit_test)$coefficients), collapse = ", "))
 # confirm pctcr_scaled and pctcr_scaled:factor(FU)3 appear before running full loop
+
+# The excluded instruments, named rather than counted by hand - the
+# number goes into the Methods and must match the model that ran.
+fs_full <- stats::lm(stats::as.formula(paste0(
+  "pctcr ~ ", IV_INSTRUMENTS, " + ", IV_COVARS)), data = df_ivreg)
+fs_null <- stats::lm(stats::as.formula(paste0(
+  "pctcr ~ factor(FU) + ", IV_COVARS)), data = df_ivreg)
+# Compare terms, not strings - R names an interaction by the order its
+# variables appear in the formula, so the same term can carry two names.
+norm_term <- function(x) vapply(strsplit(x, ":"),
+                                function(p) paste(sort(p), collapse = ":"),
+                                character(1))
+excluded_terms <- names(stats::coef(fs_full))[
+  !norm_term(names(stats::coef(fs_full))) %in%
+    norm_term(names(stats::coef(fs_null)))]
+fs_test <- stats::anova(fs_null, fs_full)
+
+message("\nExcluded instruments (", length(excluded_terms), "):")
+for (tm in excluded_terms) message("  ", tm)
+message("First-stage F = ", round(fs_test$F[2], 1),
+        " on ", fs_test$Df[2], " and ", fs_test$Res.Df[2], " df")
 
 # --------------------------------
 # Full loop
@@ -270,13 +323,7 @@ for (i in seq_along(met_names)) {
 
     if (nrow(df) < 30) next
 
-    fit_iv <- AER::ivreg(
-      delta_met ~ pctcr_scaled * factor(FU) + baseline_age_c38 + baseline_bmi +
-        bmistrat + deidsite + FEMALE + pc1 + pc2 + pc3 |
-        TREATMENT_GROUP * factor(FU) + baseline_age_c38 + baseline_bmi +
-        bmistrat + deidsite + FEMALE + pc1 + pc2 + pc3,
-      data = df
-    )
+    fit_iv <- AER::ivreg(iv_formula, data = df)
 
     coefs <- summary(fit_iv)$coefficients
 

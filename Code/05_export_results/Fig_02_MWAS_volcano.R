@@ -181,7 +181,7 @@ dir.create(
 )
 
 # # PDF
-# ggplot2::ggsave(
+# safe_ggsave(
 #   "../Output/Manuscript/01_figs/Fig_2_MWAS_Volcano.pdf",
 #   p,
 #   width  = 10.5,
@@ -190,7 +190,7 @@ dir.create(
 # )
 
 # PNG
-ggplot2::ggsave(
+safe_ggsave(
   "../Output/Manuscript/01_figs/Fig_2_MWAS.png",
   p,
   width  = 10.5,

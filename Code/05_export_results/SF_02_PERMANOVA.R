@@ -363,7 +363,7 @@ p_perm_timepoint <- ggplot2::ggplot(
 # --------------------------------
 
 # # PDF
-# ggplot2::ggsave(
+# safe_ggsave(
 #   "../Output/Manuscript/03_supplementary/SF_2_PERMANOVA_timepoint.pdf",
 #   p_perm_timepoint,
 #   width  = 8,
@@ -372,7 +372,7 @@ p_perm_timepoint <- ggplot2::ggplot(
 # )
 
 # PNG
-ggplot2::ggsave(
+safe_ggsave(
   "../Output/Manuscript/03_supplementary/SF_2_permanova.png",
   p_perm_timepoint,
   width  = 8,
@@ -493,7 +493,7 @@ p_excl <- ggplot2::ggplot(
   )
 
 # #PDF
-# ggplot2::ggsave(
+# safe_ggsave(
 #   "../Output/Manuscript/03_supplementary/SF_PERMANOVA_exhaust.pdf",
 #   p_excl,
 #   width  = 10,
@@ -502,7 +502,7 @@ p_excl <- ggplot2::ggplot(
 # )
 # 
 # #PNG
-# ggplot2::ggsave(
+# safe_ggsave(
 #   "../Output/Manuscript/03_supplementary/SF_PERMANOVA_exhaust.png",
 #   p_excl,
 #   width  = 10,

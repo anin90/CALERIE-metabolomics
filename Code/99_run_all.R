@@ -46,6 +46,13 @@ RUN_ALL <- TRUE   # signals child scripts not to clear the environment
 run_prepare_calerie      <- TRUE
 run_primary_calerie      <- TRUE
 
+# Lipidome and NMR. Off by default: this manuscript is the metabolome, and
+# these scripts are a separate strand that nothing downstream of them
+# depends on. Leaving them in the default run means every metabolomics
+# rebuild also pays for them, and a failure there stops the run before the
+# figures and tables are written.
+run_lipidome_nmr         <- FALSE
+
 # run CALERIE vs External
 run_prepare_external     <- TRUE
 run_compare_external     <- TRUE
@@ -63,8 +70,11 @@ if (run_prepare_calerie) {
   message("==============================\n")
 
   source(file.path(code_dir, "01_prepare_calerie", "00_prep_metabolome.R"))
-  # source(file.path(code_dir, "01_prepare_calerie", "01_prep_lipidome.R"))
-  # source(file.path(code_dir, "01_prepare_calerie", "02_prep_nmr.R"))
+
+  if (run_lipidome_nmr) {
+    # source(file.path(code_dir, "01_prepare_calerie", "01_prep_lipidome.R"))
+    # source(file.path(code_dir, "01_prepare_calerie", "02_prep_nmr.R"))
+  }
 }
 
 # ----------------------------------------------
@@ -77,11 +87,12 @@ if (run_primary_calerie) {
   message("==============================\n")
 
   source(file.path(code_dir, "02_primary_calerie_analysis", "00_was_metabolome.R"))
-  # source(file.path(code_dir, "02_primary_calerie_analysis", "01_was_lipidome.R"))
-  # source(file.path(code_dir, "02_primary_calerie_analysis", "02_was_nmr.R"))
-  # source(file.path(code_dir, "02_primary_calerie_analysis", "xx_plot_lipidome.R"))
 
-
+  if (run_lipidome_nmr) {
+    # source(file.path(code_dir, "02_primary_calerie_analysis", "01_was_lipidome.R"))
+    # source(file.path(code_dir, "02_primary_calerie_analysis", "02_was_nmr.R"))
+    # source(file.path(code_dir, "02_primary_calerie_analysis", "xx_plot_lipidome.R"))
+  }
 }
 
 # ----------------------------------------------
@@ -165,8 +176,8 @@ if (run_export_results) {
   # source(file.path(code_dir, "05_export_results", "SF_xx_Story.R"))
 
   # supplementary tables
-  source(file.path(code_dir, "05_export_results", "ST_03_MWAS.R"))           # Supp Table 3
-  source(file.path(code_dir, "05_export_results", "ST_04_MCA.R"))            # Supp Table 4
+  source(file.path(code_dir, "05_export_results", "ST_03_MWAS.R"))           # Supp Table 2
+  source(file.path(code_dir, "05_export_results", "ST_04_MCA.R"))            # Supp Table 3
 
 }
 

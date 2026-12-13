@@ -384,7 +384,7 @@ plot_pathway_weighted_scores_annotated_v2 <- function(
     
     if (ext == "pdf") {
       # PDF ignores dpi; omit to suppress warnings
-      ggplot2::ggsave(
+      safe_ggsave(
         filename = save_path,
         plot     = p_combined,
         device   = "pdf",
@@ -392,7 +392,7 @@ plot_pathway_weighted_scores_annotated_v2 <- function(
         height   = height
       )
     } else {
-      ggplot2::ggsave(
+      safe_ggsave(
         filename = save_path,
         plot     = p_combined,
         width    = width,
